@@ -1,0 +1,191 @@
+-- LMS seed data — MySQL / MariaDB
+-- Fresh database assumed. Run after the migration:
+--   mysql -u root -p lms < db/migrations/001_init.sql
+--   mysql -u root -p lms < db/seed.sql
+-- All users share the password "password123" (bcrypt hash below).
+-- IDs are held in @variables so every foreign key links correctly.
+
+USE lms;
+
+-- ---------------------------------------------------------------------------
+-- Categories
+-- ---------------------------------------------------------------------------
+SET @cat_programming = UUID();
+SET @cat_data = UUID();
+
+-- lms_category uses INT AUTO_INCREMENT, so capture the generated ids.
+-- LAST_INSERT_ID() after a multi-row INSERT returns the FIRST generated id.
+INSERT INTO lms_category (name, slug, description) VALUES
+  ('Programming', 'programming', 'Kursus pemrograman web dan perangkat lunak.'),
+  ('Data & Databases', 'data-databases', 'Kursus basis data, SQL, dan pengelolaan data.');
+SET @cat_programming_id = LAST_INSERT_ID();
+SET @cat_data_id = LAST_INSERT_ID() + 1;
+
+-- ---------------------------------------------------------------------------
+-- Users (password for all four: password123)
+-- ---------------------------------------------------------------------------
+SET @user_admin = UUID();
+SET @user_instructor = UUID();
+SET @user_student1 = UUID();
+SET @user_student2 = UUID();
+
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+  (@user_admin, 'Admin LMS', 'admin@lms.local',
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'admin'),
+  (@user_instructor, 'Budi Pengajar', 'instructor@lms.local',
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'instructor'),
+  (@user_student1, 'Ani Pelajar', 'student1@lms.local',
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student'),
+  (@user_student2, 'Citra Pelajar', 'student2@lms.local',
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student');
+
+-- ---------------------------------------------------------------------------
+-- Courses (both published, taught by Budi Pengajar, free)
+-- ---------------------------------------------------------------------------
+SET @course_web = UUID();
+SET @course_db = UUID();
+
+INSERT INTO lms_course (id, title, slug, short_introduction, description, category_id, instructor_id, price, is_paid, status) VALUES
+  (@course_web, 'Pengenalan Pemrograman Web', 'pengenalan-pemrograman-web',
+   'Belajar membangun halaman web dari nol dengan HTML, CSS, dan JavaScript.',
+   'Kursus pengantar pemrograman web: mulai dari struktur halaman HTML, styling dengan CSS, sampai interaktivitas dengan JavaScript dan DOM.',
+   @cat_programming_id, @user_instructor, 0, FALSE, 'published'),
+  (@course_db, 'Dasar Basis Data MariaDB', 'dasar-basis-data-mariadb',
+   'Memahami konsep basis data relasional dan SQL dengan MariaDB.',
+   'Kursus dasar basis data: model relasional, perintah SQL (SELECT, INSERT, UPDATE, DELETE), serta perancangan tabel dan relasi di MariaDB.',
+   @cat_data_id, @user_instructor, 0, FALSE, 'published');
+
+-- ---------------------------------------------------------------------------
+-- Course 1 — Chapter 1: Dasar HTML & CSS (3 lessons)
+-- ---------------------------------------------------------------------------
+SET @chapter_web_1 = UUID();
+INSERT INTO course_chapter (id, course_id, title, description, idx) VALUES
+  (@chapter_web_1, @course_web, 'Dasar HTML & CSS',
+   'Mengenal struktur dokumen HTML dan cara menata tampilan dengan CSS.', 0);
+
+SET @lesson_html = UUID();
+SET @lesson_css = UUID();
+SET @lesson_struktur = UUID();
+
+INSERT INTO course_lesson (id, chapter_id, course_id, title, slug, content, type, duration_minutes, idx, is_preview) VALUES
+  (@lesson_html, @chapter_web_1, @course_web, 'Pengenalan HTML', 'pengenalan-html',
+   'HTML (HyperText Markup Language) adalah bahasa markup untuk menyusun struktur halaman web. Pada pelajaran ini kita mengenal tag, elemen, dan atribut dasar HTML.',
+   'text', 15, 0, TRUE),
+  (@lesson_css, @chapter_web_1, @course_web, 'Dasar CSS', 'dasar-css',
+   'CSS (Cascading Style Sheets) mengatur tampilan halaman web: warna, tipografi, tata letak, dan jarak antar elemen. Kita belajar selector, properti, dan box model.',
+   'text', 20, 1, FALSE),
+  (@lesson_struktur, @chapter_web_1, @course_web, 'Struktur Halaman Web', 'struktur-halaman-web',
+   'Menggabungkan HTML dan CSS menjadi satu halaman web yang utuh dan rapi.',
+   'video', 25, 2, FALSE);
+
+-- ---------------------------------------------------------------------------
+-- Course 1 — Chapter 2: JavaScript Dasar (2 lessons)
+-- ---------------------------------------------------------------------------
+SET @chapter_web_2 = UUID();
+INSERT INTO course_chapter (id, course_id, title, description, idx) VALUES
+  (@chapter_web_2, @course_web, 'JavaScript Dasar',
+   'Membuat halaman web menjadi interaktif dengan JavaScript.', 1);
+
+SET @lesson_variabel = UUID();
+SET @lesson_fungsi = UUID();
+
+INSERT INTO course_lesson (id, chapter_id, course_id, title, slug, content, type, duration_minutes, idx, is_preview) VALUES
+  (@lesson_variabel, @chapter_web_2, @course_web, 'Variabel & Tipe Data', 'variabel-dan-tipe-data',
+   'Mengenal variabel (let, const, var) dan tipe data di JavaScript: string, number, boolean, array, dan object.',
+   'text', 20, 0, FALSE),
+  (@lesson_fungsi, @chapter_web_2, @course_web, 'Fungsi & DOM', 'fungsi-dan-dom',
+   'Menulis fungsi dan memanipulasi DOM (Document Object Model) untuk mengubah isi halaman secara dinamis.',
+   'text', 25, 1, FALSE);
+
+-- ---------------------------------------------------------------------------
+-- Course 2 — Chapter 1: Pengenalan MariaDB (2 lessons)
+-- ---------------------------------------------------------------------------
+SET @chapter_db_1 = UUID();
+INSERT INTO course_chapter (id, course_id, title, description, idx) VALUES
+  (@chapter_db_1, @course_db, 'Pengenalan MariaDB',
+   'Mengenal MariaDB dan perintah SQL dasar.', 0);
+
+SET @lesson_db_intro = UUID();
+SET @lesson_db_sql = UUID();
+
+INSERT INTO course_lesson (id, chapter_id, course_id, title, slug, content, type, duration_minutes, idx, is_preview) VALUES
+  (@lesson_db_intro, @chapter_db_1, @course_db, 'Apa itu Basis Data?', 'apa-itu-basis-data',
+   'Basis data adalah kumpulan data yang terorganisir. MariaDB adalah sistem manajemen basis data relasional open source yang kompatibel dengan MySQL.',
+   'text', 15, 0, TRUE),
+  (@lesson_db_sql, @chapter_db_1, @course_db, 'Perintah SQL Dasar', 'perintah-sql-dasar',
+   'Belajar perintah SQL dasar: CREATE TABLE, INSERT, SELECT, UPDATE, dan DELETE, beserta klausa WHERE dan ORDER BY.',
+   'text', 25, 1, FALSE);
+
+-- ---------------------------------------------------------------------------
+-- Quiz: Kuis HTML Dasar (course 1, passing score 70, 3 questions)
+-- ---------------------------------------------------------------------------
+SET @quiz_html = UUID();
+INSERT INTO lms_quiz (id, course_id, lesson_id, title, description, passing_score, time_limit_minutes, total_marks) VALUES
+  (@quiz_html, @course_web, @lesson_html, 'Kuis HTML Dasar',
+   'Uji pemahaman dasar HTML: tag, struktur dokumen, dan elemen umum.', 70, 15, 3);
+
+-- Question 1: single choice (4 options)
+SET @q1 = UUID();
+INSERT INTO lms_question (id, quiz_id, question_text, question_type, marks, idx) VALUES
+  (@q1, @quiz_html, 'Apa kepanjangan dari HTML?', 'single', 1, 0);
+
+SET @q1_o1 = UUID();
+SET @q1_o2 = UUID();
+SET @q1_o3 = UUID();
+SET @q1_o4 = UUID();
+INSERT INTO lms_option (id, question_id, option_text, is_correct, idx) VALUES
+  (@q1_o1, @q1, 'HyperText Markup Language', TRUE, 0),
+  (@q1_o2, @q1, 'HighText Machine Language', FALSE, 1),
+  (@q1_o3, @q1, 'Hyperlink and Text Markup Language', FALSE, 2),
+  (@q1_o4, @q1, 'Home Tool Markup Language', FALSE, 3);
+
+-- Question 2: single choice (4 options)
+SET @q2 = UUID();
+INSERT INTO lms_question (id, quiz_id, question_text, question_type, marks, idx) VALUES
+  (@q2, @quiz_html, 'Tag HTML apa yang digunakan untuk membuat judul terbesar pada halaman?', 'single', 1, 1);
+
+SET @q2_o1 = UUID();
+SET @q2_o2 = UUID();
+SET @q2_o3 = UUID();
+SET @q2_o4 = UUID();
+INSERT INTO lms_option (id, question_id, option_text, is_correct, idx) VALUES
+  (@q2_o1, @q2, '<h1>', TRUE, 0),
+  (@q2_o2, @q2, '<h6>', FALSE, 1),
+  (@q2_o3, @q2, '<heading>', FALSE, 2),
+  (@q2_o4, @q2, '<head>', FALSE, 3);
+
+-- Question 3: true/false (2 options: Benar / Salah)
+SET @q3 = UUID();
+INSERT INTO lms_question (id, quiz_id, question_text, question_type, marks, idx) VALUES
+  (@q3, @quiz_html, 'Elemen <p> digunakan untuk membuat paragraf.', 'true_false', 1, 2);
+
+SET @q3_o1 = UUID();
+SET @q3_o2 = UUID();
+INSERT INTO lms_option (id, question_id, option_text, is_correct, idx) VALUES
+  (@q3_o1, @q3, 'Benar', TRUE, 0),
+  (@q3_o2, @q3, 'Salah', FALSE, 1);
+
+-- ---------------------------------------------------------------------------
+-- Assignment: Tugas: Buat Halaman Profil (course 1)
+-- ---------------------------------------------------------------------------
+SET @assignment_profil = UUID();
+INSERT INTO lms_assignment (id, course_id, lesson_id, title, description, due_date, total_marks) VALUES
+  (@assignment_profil, @course_web, @lesson_struktur, 'Tugas: Buat Halaman Profil',
+   'Buat sebuah halaman profil pribadi menggunakan HTML dan CSS: foto, nama, biodata singkat, dan daftar hobi. Kumpulkan tautan atau berkas halaman Anda.',
+   '2027-01-15 23:59:00', 100);
+
+-- ---------------------------------------------------------------------------
+-- Batch: Batch 1 — Web 2026 (course 1) + Ani enrolled
+-- ---------------------------------------------------------------------------
+SET @batch_web_1 = UUID();
+INSERT INTO lms_batch (id, course_id, title, start_date, end_date, seats, status) VALUES
+  (@batch_web_1, @course_web, 'Batch 1 — Web 2026', '2026-12-15', '2027-02-15', 30, 'upcoming');
+
+INSERT INTO lms_batch_enrollment (id, batch_id, user_id, status) VALUES
+  (UUID(), @batch_web_1, @user_student1, 'enrolled');
+
+-- ---------------------------------------------------------------------------
+-- Enrollment: Ani enrolled in course 1
+-- ---------------------------------------------------------------------------
+INSERT INTO lms_enrollment (id, user_id, course_id, batch_id, status) VALUES
+  (UUID(), @user_student1, @course_web, @batch_web_1, 'enrolled');

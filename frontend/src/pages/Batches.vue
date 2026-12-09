@@ -1,0 +1,66 @@
+<template>
+  <div class="container section">
+    <h1>Batches</h1>
+    <p v-if="loading" class="muted">Loading batches…</p>
+    <p v-else-if="error" class="error">{{ error }}</p>
+    <div v-else-if="batches.length" class="cards-grid">
+      <div v-for="b in batches" :key="b.id" class="card">
+        <h3>{{ b.name || b.title || 'Batch' }}</h3>
+        <p>{{ b.description || '' }}</p>
+        <p class="muted" v-if="b.course_title">Course: {{ b.course_title }}</p>
+        <p class="muted" v-if="b.start_date">Starts: {{ b.start_date }}</p>
+        <button class="btn btn-primary" :disabled="b.enrolled || enrollingId === b.id" @click="enroll(b)">
+          {{ b.enrolled ? 'Enrolled' : enrollingId === b.id ? 'Enrolling…' : 'Enroll in batch' }}
+        </button>
+        <p v-if="messages[String(b.id)]" class="success">{{ messages[String(b.id)] }}</p>
+        <p v-if="errors[String(b.id)]" class="error">{{ errors[String(b.id)] }}</p>
+      </div>
+    </div>
+    <p v-else class="muted">No batches available.</p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import { api, type Batch } from '../api/client'
+
+const auth = useAuthStore()
+const router = useRouter()
+const batches = ref<Batch[]>([])
+const loading = ref(false)
+const error = ref('')
+const enrollingId = ref<number | string | null>(null)
+const messages = ref<Record<string, string>>({})
+const errors = ref<Record<string, string>>({})
+
+async function enroll(b: Batch) {
+  if (!auth.isLoggedIn) {
+    router.push('/login')
+    return
+  }
+  enrollingId.value = b.id
+  errors.value[String(b.id)] = ''
+  try {
+    await api.post(`/api/batches/${b.id}/enroll`, {})
+    b.enrolled = true
+    messages.value[String(b.id)] = 'Enrolled in batch.'
+  } catch (e) {
+    errors.value[String(b.id)] = e instanceof Error ? e.message : 'Enrollment failed'
+  } finally {
+    enrollingId.value = null
+  }
+}
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    batches.value = await api.get<Batch[]>('/api/batches', false)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Failed to load batches'
+  } finally {
+    loading.value = false
+  }
+})
+</script>

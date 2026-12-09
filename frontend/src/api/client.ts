@@ -1,0 +1,211 @@
+const API = import.meta.env.VITE_API_URL || ''
+
+export interface User {
+  id: number | string
+  name: string
+  email: string
+  role?: string
+}
+
+export interface Lesson {
+  id: number | string
+  chapter_id?: number | string
+  title: string
+  content?: string
+  video_url?: string | null
+  duration?: number | null
+  order?: number
+  is_completed?: boolean
+  completed?: boolean
+}
+
+export interface Chapter {
+  id: number | string
+  course_id?: number | string
+  title: string
+  order?: number
+  lessons?: Lesson[]
+}
+
+export interface Course {
+  id: number | string
+  slug: string
+  title: string
+  short_introduction?: string
+  description?: string
+  image?: string | null
+  image_url?: string | null
+  price?: number | null
+  status?: string
+  instructor_name?: string
+  instructor?: User | string | null
+  category_id?: number | string
+  category_name?: string
+  category?: { id?: number | string; name?: string } | string | null
+  chapters?: Chapter[]
+  chapter_count?: number
+  lesson_count?: number
+  enrolled?: boolean
+  is_enrolled?: boolean
+}
+
+export interface QuizOption {
+  id: number | string
+  question_id?: number | string
+  option_text: string
+  idx?: number
+}
+
+export interface QuizQuestion {
+  id: number | string
+  quiz_id?: number | string
+  question_text: string
+  question?: string
+  question_type?: 'single' | 'multiple' | 'true_false' | string
+  marks?: number
+  idx?: number
+  options?: QuizOption[]
+  choices?: string[]
+}
+
+export interface Quiz {
+  id: number | string
+  course_id?: number | string
+  lesson_id?: number | string | null
+  course_title?: string
+  course_slug?: string
+  title: string
+  description?: string
+  passing_score?: number
+  time_limit_minutes?: number | null
+  total_marks?: number
+  question_count?: number
+  questions?: QuizQuestion[]
+}
+
+export interface Category {
+  id: number | string
+  name: string
+  slug?: string
+}
+
+export interface Batch {
+  id: number | string
+  name: string
+  title?: string
+  description?: string
+  start_date?: string
+  end_date?: string
+  seats?: number | null
+  status?: string
+  enrolled_count?: number
+  course_id?: number | string
+  course_title?: string
+  enrolled?: boolean
+}
+
+export interface Review {
+  id: number | string
+  user_name?: string
+  rating?: number
+  review?: string
+  comment?: string
+  content?: string
+  created_at?: string
+}
+
+export interface Enrollment {
+  id: number | string
+  course_id?: number | string
+  course?: Course | null
+  course_title?: string
+  course_slug?: string
+  slug?: string
+  status?: string
+  progress?: number
+  created_at?: string
+}
+
+export interface Certificate {
+  id: number | string
+  certificate_id?: string
+  course_title?: string
+  course_slug?: string
+  course?: Course | null
+  issued_at?: string
+  certificate_url?: string | null
+  code?: string
+}
+
+export interface Program {
+  id: number | string
+  title: string
+  slug: string
+  description?: string | null
+  status?: string
+  course_count?: number
+  courses?: Course[]
+}
+
+export interface Assignment {
+  id: number | string
+  course_id?: number | string
+  course_title?: string
+  lesson_id?: number | string | null
+  title: string
+  description?: string | null
+  due_date?: string | null
+  total_marks?: number
+}
+
+export function unwrap<T>(json: unknown): T {
+  if (json && typeof json === 'object' && 'data' in (json as Record<string, unknown>)) {
+    return (json as Record<string, unknown>).data as T
+  }
+  return json as T
+}
+
+interface RequestOptions {
+  method?: string
+  body?: unknown
+  auth?: boolean
+}
+
+async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, auth = true } = opts
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (auth) {
+    const token = localStorage.getItem('lms_token')
+    if (token) headers['Authorization'] = `Bearer ${token}`
+  }
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  let json: unknown = null
+  try {
+    json = await res.json()
+  } catch {
+    json = null
+  }
+  if (!res.ok) {
+    let msg = `Request failed (${res.status})`
+    if (json && typeof json === 'object') {
+      const rec = json as Record<string, unknown>
+      if (typeof rec.message === 'string') msg = rec.message
+      else if (typeof rec.error === 'string') msg = rec.error
+    }
+    throw new Error(msg)
+  }
+  return unwrap<T>(json)
+}
+
+export const api = {
+  get: <T>(path: string, auth = true) => request<T>(path, { method: 'GET', auth }),
+  post: <T>(path: string, body?: unknown, auth = true) => request<T>(path, { method: 'POST', body, auth }),
+  patch: <T>(path: string, body?: unknown, auth = true) => request<T>(path, { method: 'PATCH', body, auth }),
+  del: <T>(path: string, auth = true) => request<T>(path, { method: 'DELETE', auth }),
+}
+
+export default api
