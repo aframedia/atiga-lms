@@ -18,6 +18,45 @@
       </div>
       <p v-if="enrollMessage" class="success">{{ enrollMessage }}</p>
       <p v-if="enrollError" class="error">{{ enrollError }}</p>
+
+      <div v-if="!enrolled && isPaidCourse" class="card checkout-box">
+        <h2>Checkout</h2>
+        <p><strong>Price:</strong> {{ formatIDR(course.price) }}</p>
+        <p v-if="pendingPayment" class="muted">
+          You have a pending payment <strong>{{ pendingPayment.reference_code }}</strong> —
+          {{ formatIDR(pendingPayment.final_amount) }} ({{ pendingPayment.payment_method }}).
+          Pay it below to complete your enrollment.
+        </p>
+        <div v-if="!pendingPayment" class="form">
+          <label>Coupon code (optional)
+            <span class="row-actions">
+              <input v-model="couponCode" class="input" placeholder="e.g. WELCOME10" />
+              <button class="btn btn-ghost" type="button" :disabled="validating || !couponCode" @click="validateCoupon">
+                {{ validating ? 'Checking…' : 'Validate' }}
+              </button>
+            </span>
+          </label>
+          <p v-if="couponResult?.valid" class="success">
+            Coupon {{ couponResult.coupon_code }} applied: −{{ formatIDR(couponResult.discount_amount) }}.
+            Total: {{ formatIDR(couponResult.final_amount) }}
+          </p>
+          <p v-else-if="couponMessage" class="error">{{ couponMessage }}</p>
+          <label>Payment method
+            <select v-model="paymentMethod" class="input">
+              <option value="mock_qris">QRIS (mock)</option>
+              <option value="mock_card">Card (mock)</option>
+              <option value="manual_transfer">Manual transfer</option>
+            </select>
+          </label>
+          <p class="muted">Demo checkout — no real money is charged. The mock payment simulates a successful payment.</p>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-primary" :disabled="paying" @click="payNow">
+            {{ paying ? 'Processing…' : pendingPayment ? `Pay ${formatIDR(pendingPayment.final_amount)}` : `Pay ${formatIDR(checkoutTotal)}` }}
+          </button>
+        </div>
+        <p v-if="checkoutError" class="error">{{ checkoutError }}</p>
+      </div>
       <ProgressBar v-if="enrolled" :percent="progressPercent" />
       <p>{{ course.description || '' }}</p>
       <h2>Course outline</h2>
@@ -57,7 +96,7 @@ import CourseOutline from '../components/CourseOutline.vue'
 import ProgressBar from '../components/ProgressBar.vue'
 import { useCourseStore } from '../stores/course'
 import { useAuthStore } from '../stores/auth'
-import { api, type Course, type Review } from '../api/client'
+import { api, formatIDR, type Course, type Payment, type Review } from '../api/client'
 
 const route = useRoute()
 const router = useRouter()
@@ -77,6 +116,22 @@ const reviewComment = ref('')
 const reviewError = ref('')
 
 const enrolled = computed(() => !!(course.value?.enrolled || course.value?.is_enrolled))
+const isPaidCourse = computed(() => {
+  const c = course.value
+  return !!c && Boolean(Number(c.is_paid)) && Number(c.price) > 0
+})
+const couponCode = ref('')
+const couponResult = ref<{ valid: boolean; discount_amount?: number; final_amount?: number; coupon_code?: string } | null>(null)
+const couponMessage = ref('')
+const validating = ref(false)
+const paymentMethod = ref('mock_qris')
+const paying = ref(false)
+const checkoutError = ref('')
+const pendingPayment = ref<Payment | null>(null)
+const checkoutTotal = computed(() => {
+  if (couponResult.value?.valid && couponResult.value.final_amount !== undefined) return couponResult.value.final_amount
+  return Number(course.value?.price || 0)
+})
 const instructorName = computed(() => {
   const c = course.value
   if (!c) return ''
@@ -86,7 +141,7 @@ const instructorName = computed(() => {
 const priceLabel = computed(() => {
   const p = course.value?.price
   if (p === null || p === undefined || Number(p) === 0) return 'Gratis'
-  return `Rp ${Number(p).toLocaleString('id-ID')}`
+  return formatIDR(p)
 })
 
 async function load() {
@@ -123,11 +178,76 @@ async function load() {
       } catch {
         progressPercent.value = 0
       }
+    } else if (auth.isLoggedIn && isPaidCourse.value) {
+      // A pending checkout for this course can be resumed instead of
+      // creating a new one.
+      try {
+        const payments = await api.get<Payment[]>('/api/payments/mine')
+        pendingPayment.value = payments.find(
+          (p) => String(p.course_id) === String(course.value?.id) && p.status === 'pending',
+        ) || null
+      } catch {
+        pendingPayment.value = null
+      }
     }
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Failed to load course'
   } finally {
     loading.value = false
+  }
+}
+
+async function validateCoupon() {
+  if (!course.value || !couponCode.value.trim()) return
+  validating.value = true
+  couponMessage.value = ''
+  couponResult.value = null
+  try {
+    const res = await api.post<{ valid: boolean; reason?: string; discount_amount?: number; final_amount?: number; coupon_code?: string }>(
+      '/api/coupons/validate',
+      { code: couponCode.value.trim(), course_id: course.value.id },
+    )
+    if (res.valid) {
+      couponResult.value = res
+    } else {
+      couponMessage.value = res.reason || 'Invalid coupon'
+    }
+  } catch (e) {
+    couponMessage.value = e instanceof Error ? e.message : 'Coupon validation failed'
+  } finally {
+    validating.value = false
+  }
+}
+
+async function payNow() {
+  if (!auth.isLoggedIn) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!course.value) return
+  paying.value = true
+  checkoutError.value = ''
+  try {
+    let payment = pendingPayment.value
+    if (!payment) {
+      payment = await api.post<Payment>(`/api/courses/${course.value.id}/checkout`, {
+        coupon_code: couponResult.value?.valid ? couponCode.value.trim() : undefined,
+        payment_method: paymentMethod.value,
+      })
+    }
+    const paid = await api.post<Payment>(`/api/payments/${payment.id}/pay`, {})
+    if (course.value) {
+      course.value.enrolled = true
+      course.value.is_enrolled = true
+    }
+    pendingPayment.value = null
+    enrollMessage.value = `Payment completed (${paid.reference_code}) — you are enrolled.`
+    progressPercent.value = await store.fetchProgress(course.value.id).catch(() => 0)
+    completedIds.value = store.completedLessonIds
+  } catch (e) {
+    checkoutError.value = e instanceof Error ? e.message : 'Payment failed'
+  } finally {
+    paying.value = false
   }
 }
 

@@ -15,6 +15,8 @@ import batchesRoutes from "./routes/batches";
 import liveClassesRoutes from "./routes/live-classes";
 import discussionsRoutes from "./routes/discussions";
 import uploadsRoutes from "./routes/uploads";
+import paymentsRoutes from "./routes/payments";
+import couponsRoutes from "./routes/coupons";
 import certificatesRoutes from "./routes/certificates";
 import reviewsRoutes from "./routes/reviews";
 import programsRoutes from "./routes/programs";
@@ -72,6 +74,8 @@ app.route("/api", liveClassesRoutes);
 app.route("/api", discussionsRoutes);
 // uploads.ts defines both /api/uploads* and /uploads/:name, so mount at root.
 app.route("/", uploadsRoutes);
+app.route("/api", paymentsRoutes);
+app.route("/api", couponsRoutes);
 app.route("/api", certificatesRoutes);
 app.route("/api", reviewsRoutes);
 app.route("/api", programsRoutes);

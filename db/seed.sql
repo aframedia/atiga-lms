@@ -40,7 +40,7 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
    '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student');
 
 -- ---------------------------------------------------------------------------
--- Courses (both published, taught by Budi Pengajar, free)
+-- Courses (course 1 free, course 2 paid — Rp 149.000)
 -- ---------------------------------------------------------------------------
 SET @course_web = UUID();
 SET @course_db = UUID();
@@ -53,7 +53,7 @@ INSERT INTO lms_course (id, title, slug, short_introduction, description, catego
   (@course_db, 'Dasar Basis Data MariaDB', 'dasar-basis-data-mariadb',
    'Memahami konsep basis data relasional dan SQL dengan MariaDB.',
    'Kursus dasar basis data: model relasional, perintah SQL (SELECT, INSERT, UPDATE, DELETE), serta perancangan tabel dan relasi di MariaDB.',
-   @cat_data_id, @user_instructor, 0, FALSE, 'published');
+   @cat_data_id, @user_instructor, 149000, TRUE, 'published');
 
 -- ---------------------------------------------------------------------------
 -- Course 1 — Chapter 1: Dasar HTML & CSS (3 lessons)
@@ -209,3 +209,10 @@ INSERT INTO lms_discussion (id, lesson_id, user_id, parent_id, content) VALUES
    'Halo, apakah tag <header> wajib dipakai di setiap halaman?'),
   (UUID(), @lesson_html, @user_instructor, NULL,
    'Tidak wajib — <header> dipakai untuk bagian pengantar halaman atau section. Silakan tanya lagi kalau ada yang belum jelas.');
+
+-- ---------------------------------------------------------------------------
+-- Coupons: WELCOME10 (10% off, all courses) and MARIA50 (50% off, course 2)
+-- ---------------------------------------------------------------------------
+INSERT INTO lms_coupon (id, code, discount_type, discount_value, max_uses, valid_from, valid_until, course_id, is_active, created_by) VALUES
+  (UUID(), 'WELCOME10', 'percent', 10, NULL, NULL, NULL, NULL, 1, @user_instructor),
+  (UUID(), 'MARIA50', 'percent', 50, NULL, NULL, NULL, @course_db, 1, @user_instructor);

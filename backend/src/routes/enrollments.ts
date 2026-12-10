@@ -8,8 +8,16 @@ const router = new Hono<{ Variables: { user: AuthUser } }>();
 router.post("/courses/:courseId/enroll", authRequired, async (c) => {
   const user = c.get("user") as AuthUser;
   const courseId = c.req.param("courseId");
-  const course = await queryOne("SELECT id FROM lms_course WHERE id = ?", [courseId]);
+  const course = await queryOne<any>("SELECT id, price, is_paid FROM lms_course WHERE id = ?", [courseId]);
   if (!course) throw new AppError(404, "Course not found");
+  const isPaid = Boolean(Number(course.is_paid)) && Number(course.price) > 0;
+  if (isPaid) {
+    const paid = await queryOne<any>(
+      "SELECT id FROM lms_payment WHERE user_id = ? AND course_id = ? AND status = 'completed'",
+      [user.id, courseId],
+    );
+    if (!paid) throw new AppError(400, "This is a paid course — complete checkout first");
+  }
   const existing = await queryOne<any>("SELECT * FROM lms_enrollment WHERE user_id = ? AND course_id = ?", [user.id, courseId]);
   if (existing && existing.status !== "dropped") throw new AppError(409, "Already enrolled in this course");
   if (existing) {

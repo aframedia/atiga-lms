@@ -34,6 +34,8 @@
     <p v-if="!loading && !Object.keys(stats).length && !error" class="muted">No stats available yet.</p>
     <div class="dashboard-links">
       <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Create a course</RouterLink>
+      <RouterLink v-if="auth.isInstructor" to="/instructor/coupons" class="btn btn-ghost">Coupons &amp; sales</RouterLink>
+      <RouterLink to="/payments" class="btn btn-ghost">My payments</RouterLink>
       <RouterLink to="/courses" class="btn btn-primary">Browse courses</RouterLink>
       <RouterLink to="/profile" class="btn btn-ghost">My profile</RouterLink>
       <RouterLink to="/batches" class="btn btn-ghost">Batches</RouterLink>

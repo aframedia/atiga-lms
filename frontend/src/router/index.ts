@@ -19,6 +19,8 @@ import InstructorCourses from '../pages/InstructorCourses.vue'
 import CourseBuilder from '../pages/CourseBuilder.vue'
 import LiveClasses from '../pages/LiveClasses.vue'
 import BatchDetail from '../pages/BatchDetail.vue'
+import MyPayments from '../pages/MyPayments.vue'
+import InstructorCoupons from '../pages/InstructorCoupons.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -41,6 +43,8 @@ const router = createRouter({
     { path: '/setup', name: 'Setup', component: Setup },
     { path: '/dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
     { path: '/instructor/courses', name: 'InstructorCourses', component: InstructorCourses, meta: { requiresAuth: true, requiresInstructor: true } },
+    { path: '/instructor/coupons', name: 'InstructorCoupons', component: InstructorCoupons, meta: { requiresAuth: true, requiresInstructor: true } },
+    { path: '/payments', name: 'MyPayments', component: MyPayments, meta: { requiresAuth: true } },
     { path: '/instructor/courses/new', name: 'CourseBuilderNew', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
     { path: '/instructor/courses/:id/edit', name: 'CourseBuilderEdit', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
   ],

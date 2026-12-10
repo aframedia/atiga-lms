@@ -11,6 +11,8 @@
         <RouterLink to="/quizzes">Quizzes</RouterLink>
         <RouterLink to="/assignments">Assignments</RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/instructor/courses">My Courses</RouterLink>
+        <RouterLink v-if="auth.isInstructor" to="/instructor/coupons">Coupons</RouterLink>
+        <RouterLink v-if="auth.isLoggedIn" to="/payments">My Payments</RouterLink>
         <RouterLink to="/statistics">Statistics</RouterLink>
         <RouterLink to="/setup">Setup</RouterLink>
         <RouterLink to="/dashboard">Dashboard</RouterLink>
