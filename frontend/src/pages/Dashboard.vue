@@ -10,6 +10,21 @@
         <span class="stat-value">{{ value }}</span>
       </div>
     </div>
+    <div v-if="announcements.length" class="section">
+      <h2>Pengumuman</h2>
+      <div class="cards-grid">
+        <div v-for="a in announcements" :key="a.id" class="card">
+          <div class="row-actions">
+            <span v-if="a.is_pinned" class="badge badge-draft">Disematkan</span>
+            <span class="badge">{{ a.scope === 'school' ? 'Sekolah' : a.class_name || 'Rombel' }}</span>
+          </div>
+          <h3>{{ a.title }}</h3>
+          <p class="muted">{{ a.author_name || '—' }} · {{ formatDateTimeID(a.created_at) }}</p>
+          <p>{{ a.body }}</p>
+        </div>
+      </div>
+      <p><RouterLink to="/school/announcements">Lihat semua pengumuman</RouterLink></p>
+    </div>
     <div v-if="courseList.length" class="section">
       <h2>Mapel Saya</h2>
       <div class="cards-grid">
@@ -92,7 +107,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api, type AttendanceStudent, type Child, type LiveClass, type SchoolClass } from '../api/client'
+import { api, formatDateTimeID, type Announcement, type AttendanceStudent, type Child, type LiveClass, type SchoolClass } from '../api/client'
 
 const auth = useAuthStore()
 const stats = ref<Record<string, unknown>>({})
@@ -101,6 +116,7 @@ const children = ref<Child[]>([])
 const myClass = ref<SchoolClass | null>(null)
 const myAttendance = ref<AttendanceStudent | null>(null)
 const childAttendance = ref<Record<string, AttendanceStudent>>({})
+const announcements = ref<Announcement[]>([])
 const loading = ref(false)
 const error = ref('')
 
@@ -147,6 +163,11 @@ onMounted(async () => {
     liveClasses.value = mine.filter((lc) => lc.status !== 'ended').slice(0, 3)
   } catch {
     liveClasses.value = []
+  }
+  try {
+    announcements.value = (await api.get<Announcement[]>('/api/school/announcements')).slice(0, 3)
+  } catch {
+    announcements.value = []
   }
   if (auth.isParent) {
     try {

@@ -25,6 +25,7 @@
         <RouterLink to="/assignments" title="Tugas" aria-label="Tugas"><NavIcon name="clipboard" /><span class="nav-label">Tugas</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school/attendance" title="Absensi" aria-label="Absensi"><NavIcon name="check" /><span class="nav-label">Absensi</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school/grades" title="Nilai" aria-label="Nilai"><NavIcon name="filetext" /><span class="nav-label">Nilai</span></RouterLink>
+        <RouterLink to="/school/announcements" title="Pengumuman" aria-label="Pengumuman"><NavIcon name="bell" /><span class="nav-label">Pengumuman</span></RouterLink>
         <RouterLink to="/quizzes" title="Kuis" aria-label="Kuis"><NavIcon name="help" /><span class="nav-label">Kuis</span></RouterLink>
         <RouterLink to="/programs" title="Program" aria-label="Program"><NavIcon name="grid" /><span class="nav-label">Program</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school" title="Sekolah" aria-label="Sekolah"><NavIcon name="school" /><span class="nav-label">Sekolah</span></RouterLink>
@@ -106,6 +107,7 @@
           <RouterLink to="/live-classes"><NavIcon name="video" /><span>Kelas Live</span></RouterLink>
           <RouterLink v-if="auth.isInstructor" to="/school/attendance"><NavIcon name="check" /><span>Absensi</span></RouterLink>
           <RouterLink v-if="auth.isInstructor" to="/school/grades"><NavIcon name="filetext" /><span>Nilai</span></RouterLink>
+          <RouterLink to="/school/announcements"><NavIcon name="bell" /><span>Pengumuman</span></RouterLink>
           <RouterLink to="/school/rapor"><NavIcon name="star" /><span>Rapor</span></RouterLink>
           <RouterLink to="/quizzes"><NavIcon name="help" /><span>Kuis</span></RouterLink>
           <RouterLink to="/programs"><NavIcon name="grid" /><span>Program</span></RouterLink>
@@ -158,6 +160,7 @@ const iconPaths: Record<string, string> = {
   filetext: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
 }
 
 const NavIcon = defineComponent({
@@ -213,6 +216,7 @@ const sheetPaths = [
   '/live-classes',
   '/school/attendance',
   '/school/grades',
+  '/school/announcements',
   '/school/rapor',
   '/quizzes',
   '/programs',

@@ -317,3 +317,13 @@ INSERT INTO school_grade (id, class_id, subject_id, semester_id, student_id, cat
   (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student2, 'tugas', 'Tugas 1', 75, 100, @user_instructor),
   (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student2, 'uts', 'UTS', 70, 100, @user_instructor)
 ON DUPLICATE KEY UPDATE score = VALUES(score), max_score = VALUES(max_score), recorded_by = VALUES(recorded_by);
+
+-- ---------------------------------------------------------------------------
+-- Pengumuman (contoh): satu untuk seluruh sekolah (disematkan, oleh admin),
+-- satu khusus kelas 7A (oleh Budi, wali kelas 7A). ID tetap supaya seed aman
+-- dijalankan ulang (ON DUPLICATE KEY UPDATE).
+-- ---------------------------------------------------------------------------
+INSERT INTO school_announcement (id, title, body, scope, class_id, author_id, is_pinned) VALUES
+  ('a0000000-0000-0000-0000-000000000001', 'Selamat Datang di Semester Ganjil 2026/2027', 'Selamat datang di semester Ganjil tahun ajaran 2026/2027. Kegiatan belajar mengajar dimulai Senin, 14 Juli 2026. Mohon orang tua memastikan putra-putrinya hadir tepat waktu dan membawa perlengkapan belajar lengkap.', 'school', NULL, @user_admin, 1),
+  ('a0000000-0000-0000-0000-000000000002', 'Pertemuan Orang Tua Kelas 7A', 'Bapak/Ibu orang tua/wali siswa kelas 7A diundang ke pertemuan orang tua pada Sabtu, 20 Desember 2026 pukul 09.00 WIB di ruang kelas 7A. Agenda: pembagian rapor tengah semester dan diskusi perkembangan belajar putra-putri Bapak/Ibu.', 'class', @class_7a, @user_instructor, 0)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), scope = VALUES(scope), class_id = VALUES(class_id), author_id = VALUES(author_id), is_pinned = VALUES(is_pinned);

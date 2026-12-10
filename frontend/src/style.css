@@ -225,3 +225,15 @@ h1, h2, h3 { line-height: 1.2; }
 .desc-cell { text-align: left; min-width: 16rem; }
 .att-summary { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; font-size: 0.95rem; }
 .att-summary b { font-size: 1.1rem; }
+
+/* Pengumuman */
+.announcement-card { cursor: pointer; }
+.announcement-card.active { border-color: var(--color-primary); }
+.announcement-card.pinned { border-left: 4px solid #ca8a04; }
+.announcement-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.announcement-body { white-space: pre-wrap; }
+.announcement-detail { margin-bottom: 1rem; }
+form.card label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; margin-bottom: 0.75rem; }
+form.card textarea.input { resize: vertical; }
+.check-row { flex-direction: row !important; align-items: center; gap: 0.5rem; }
+.check-row input { width: auto; }

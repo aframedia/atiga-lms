@@ -468,6 +468,35 @@ export function formatDateID(value: string | null | undefined): string {
 
 export type GradeCategory = 'tugas' | 'kuis' | 'uts' | 'uas'
 
+/** Format an ISO/DATETIME string as an Indonesian date + time, e.g. "10 Desember 2026, 09.00". Always Asia/Jakarta. */
+export function formatDateTimeID(value: string | null | undefined): string {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Jakarta',
+  }).format(d)
+}
+
+export interface Announcement {
+  id: number | string
+  title: string
+  body: string
+  scope: 'school' | 'class'
+  class_id?: number | string | null
+  class_name?: string | null
+  author_id?: number | string | null
+  author_name?: string | null
+  is_pinned: boolean | number
+  created_at?: string
+  updated_at?: string
+}
+
 export const GRADE_CATEGORIES: Array<{ code: GradeCategory; label: string }> = [
   { code: 'tugas', label: 'Tugas' },
   { code: 'kuis', label: 'Kuis' },
