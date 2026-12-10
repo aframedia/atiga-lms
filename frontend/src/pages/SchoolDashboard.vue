@@ -59,6 +59,7 @@
       <div class="dashboard-links">
         <RouterLink to="/school/classes" class="btn btn-ghost">Semua kelas</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/school/subjects" class="btn btn-ghost">Mata pelajaran</RouterLink>
+        <RouterLink to="/school/graduate-profile" class="btn btn-ghost">Profil Lulusan</RouterLink>
       </div>
     </template>
   </div>

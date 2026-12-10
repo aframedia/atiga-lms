@@ -43,8 +43,6 @@ export interface Course {
   description?: string
   image?: string | null
   image_url?: string | null
-  price?: number | null
-  is_paid?: boolean | number
   video_link?: string | null
   featured?: boolean | number
   status?: string
@@ -256,50 +254,6 @@ export interface Upload {
   created_at?: string
 }
 
-export interface Payment {
-  id: number | string
-  user_id?: number | string
-  course_id?: number | string
-  coupon_id?: number | string | null
-  amount: number
-  discount_amount: number
-  final_amount: number
-  currency?: string
-  status: 'pending' | 'completed' | 'failed' | 'refunded' | string
-  payment_method?: string
-  reference_code: string
-  paid_at?: string | null
-  created_at?: string
-  course_title?: string
-  course_slug?: string
-  student_name?: string
-  student_email?: string
-  coupon_code?: string | null
-  enrolled?: boolean
-}
-
-export interface Coupon {
-  id: number | string
-  code: string
-  discount_type: 'percent' | 'fixed' | string
-  discount_value: number
-  max_uses?: number | null
-  used_count: number
-  valid_from?: string | null
-  valid_until?: string | null
-  course_id?: number | string | null
-  course_title?: string | null
-  is_active: boolean
-  created_by?: number | string | null
-  created_by_name?: string | null
-  created_at?: string
-}
-
-export interface CourseSales {
-  payments: Payment[]
-  summary: { total_completed: number; total_revenue: number }
-}
-
 export interface SchoolYear {
   id: number | string
   name: string
@@ -371,9 +325,50 @@ export interface Child {
   academic_year_name?: string | null
 }
 
-export function formatIDR(value: number | null | undefined): string {
-  if (value === null || value === undefined) return 'Rp 0'
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(Number(value))
+export interface GraduateProfileLevel {
+  code: 'MB' | 'SB' | 'BSH' | 'SAB' | string
+  label: string
+}
+
+export interface GraduateProfileDimension {
+  id: number | string
+  code: string
+  name: string
+  description: string
+  idx?: number
+  level?: 'MB' | 'SB' | 'BSH' | 'SAB' | null
+  note?: string | null
+  assessed_at?: string | null
+  assessed_by_name?: string | null
+}
+
+export interface GraduateProfileAssessment {
+  level: 'MB' | 'SB' | 'BSH' | 'SAB' | string
+  note?: string | null
+  assessed_at?: string | null
+  assessed_by_name?: string | null
+}
+
+export interface GraduateProfileMatrixStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  assessments: Record<string, GraduateProfileAssessment>
+}
+
+export interface GraduateProfileMatrix {
+  class: { id: number | string; name: string; grade: number }
+  semester: SchoolSemester
+  dimensions: GraduateProfileDimension[]
+  levels: GraduateProfileLevel[]
+  students: GraduateProfileMatrixStudent[]
+}
+
+export interface GraduateProfileStudent {
+  student: { id: number | string; name: string; email: string }
+  semester: SchoolSemester
+  levels: GraduateProfileLevel[]
+  dimensions: GraduateProfileDimension[]
 }
 
 export function unwrap<T>(json: unknown): T {

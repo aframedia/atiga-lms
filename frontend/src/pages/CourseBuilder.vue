@@ -44,10 +44,6 @@
                 <option v-for="cat in categories" :key="cat.id" :value="Number(cat.id)">{{ cat.name }}</option>
               </select>
             </label>
-            <label>Price
-              <input v-model.number="form.price" type="number" min="0" step="0.01" class="input" />
-            </label>
-            <label class="check-label"><input v-model="form.is_paid" type="checkbox" /> Paid course</label>
             <label>Image URL
               <input v-model="form.image" class="input" placeholder="https://…" />
             </label>
@@ -175,8 +171,6 @@ const form = ref({
   short_introduction: '',
   description: '',
   category_id: null as number | null,
-  price: 0,
-  is_paid: false,
   image: '',
   video_link: '',
   featured: false,
@@ -222,8 +216,6 @@ function applyCourse(c: Course) {
     short_introduction: c.short_introduction || '',
     description: c.description || '',
     category_id: c.category_id != null ? Number(c.category_id) : null,
-    price: Number(c.price ?? 0),
-    is_paid: Boolean(c.is_paid),
     image: c.image || '',
     video_link: c.video_link || '',
     featured: Boolean(c.featured),
@@ -269,8 +261,6 @@ function detailsPayload() {
     short_introduction: form.value.short_introduction || null,
     description: form.value.description || null,
     category_id: form.value.category_id,
-    price: Number(form.value.price) || 0,
-    is_paid: form.value.is_paid,
     image: form.value.image.trim() || null,
     video_link: form.value.video_link.trim() || null,
     featured: form.value.featured,

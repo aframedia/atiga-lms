@@ -12,7 +12,6 @@
       <p class="course-card-intro">{{ course.short_introduction || course.description || '' }}</p>
       <p class="course-card-meta">{{ instructorName }}</p>
       <div class="course-card-footer">
-        <span class="price">{{ priceLabel }}</span>
         <RouterLink :to="`/courses/${course.slug}`" class="btn btn-primary btn-sm">View course</RouterLink>
       </div>
     </div>
@@ -34,10 +33,5 @@ const categoryName = computed(() => {
 const instructorName = computed(() => {
   const i = props.course.instructor
   return props.course.instructor_name || (typeof i === 'object' && i ? i.name : typeof i === 'string' ? i : 'Instructor')
-})
-const priceLabel = computed(() => {
-  const p = props.course.price
-  if (p === null || p === undefined || Number(p) === 0) return 'Gratis'
-  return `Rp ${Number(p).toLocaleString('id-ID')}`
 })
 </script>

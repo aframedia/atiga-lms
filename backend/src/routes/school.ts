@@ -636,6 +636,227 @@ router.get("/school/users", authRequired, requireRole("admin"), async (c) => {
   ));
 });
 
+// ---------------------------------------------------------------------------
+// Profil Lulusan (Permendikdasmen No. 10/2025 Pasal 4; Permendikdasmen
+// No. 13/2025) — replaces P5. 8 dimensions, assessed on 4 levels:
+// MB (Mulai Berkembang), SB (Sedang Berkembang), BSH (Berkembang Sesuai
+// Harapan), SAB (Sangat Berkembang).
+// ---------------------------------------------------------------------------
+
+const GP_LEVELS = [
+  { code: "MB", label: "Mulai Berkembang" },
+  { code: "SB", label: "Sedang Berkembang" },
+  { code: "BSH", label: "Berkembang Sesuai Harapan" },
+  { code: "SAB", label: "Sangat Berkembang" },
+] as const;
+
+type GpLevel = (typeof GP_LEVELS)[number]["code"];
+
+async function getDimension(id: string) {
+  const dim = await queryOne<any>("SELECT * FROM school_graduate_profile_dimension WHERE id = ?", [id]);
+  if (!dim) throw new AppError(404, "Graduate profile dimension not found");
+  return dim;
+}
+
+async function getSemester(id: string) {
+  const sem = await queryOne<any>("SELECT * FROM school_semester WHERE id = ?", [id]);
+  if (!sem) throw new AppError(404, "Semester not found");
+  return sem;
+}
+
+/** Resolve ?semester_id= or fall back to the active semester. */
+async function resolveSemester(c: any) {
+  const q = c.req.query();
+  if (q.semester_id) return getSemester(String(q.semester_id));
+  const sem = await queryOne<any>(
+    "SELECT * FROM school_semester WHERE is_active = 1 ORDER BY start_date DESC, name DESC LIMIT 1",
+  );
+  if (!sem) throw new AppError(400, "No active semester — an admin must activate one first");
+  return sem;
+}
+
+async function listDimensions() {
+  return query<any>("SELECT * FROM school_graduate_profile_dimension ORDER BY idx ASC, name ASC");
+}
+
+/** Is `userId` the homeroom teacher of `classId`? */
+async function isHomeroom(classId: string, userId: string): Promise<boolean> {
+  const row = await queryOne<any>(
+    "SELECT 1 AS ok FROM school_class WHERE id = ? AND homeroom_teacher_id = ?",
+    [classId, userId],
+  );
+  return !!row;
+}
+
+/** Is `userId` a subject teacher of `classId` (or its homeroom teacher)? */
+async function isClassTeacher(classId: string, userId: string): Promise<boolean> {
+  if (await isHomeroom(classId, userId)) return true;
+  const row = await queryOne<any>(
+    "SELECT 1 AS ok FROM school_class_subject WHERE class_id = ? AND teacher_id = ?",
+    [classId, userId],
+  );
+  return !!row;
+}
+
+/** Can `user` assess this student? Admin, or the homeroom teacher of a class
+ *  the student belongs to. Returns the class id for the error message. */
+async function canAssess(studentId: string, user: AuthUser): Promise<boolean> {
+  if (user.role === "admin") return true;
+  if (user.role !== "instructor") return false;
+  const row = await queryOne<any>(
+    `SELECT 1 AS ok FROM school_class_student cs
+      JOIN school_class sc ON sc.id = cs.class_id
+      WHERE cs.student_id = ? AND sc.homeroom_teacher_id = ?`,
+    [studentId, user.id],
+  );
+  return !!row;
+}
+
+/** Can `user` view this student's graduate profile? The student themselves,
+ *  their parent, their homeroom teacher, or an admin. */
+async function canViewStudentProfile(studentId: string, user: AuthUser): Promise<boolean> {
+  if (user.role === "admin") return true;
+  if (user.role === "student") return String(user.id) === String(studentId);
+  if (user.role === "parent") {
+    const row = await queryOne<any>(
+      "SELECT 1 AS ok FROM school_parent_student WHERE parent_id = ? AND student_id = ?",
+      [user.id, studentId],
+    );
+    return !!row;
+  }
+  if (user.role === "instructor") return canAssess(studentId, user);
+  return false;
+}
+
+router.get("/school/graduate-profile", authRequired, async (c) => {
+  return c.json({ dimensions: await listDimensions(), levels: GP_LEVELS });
+});
+
+router.get("/school/classes/:classId/graduate-profile", authRequired, async (c) => {
+  const user = c.get("user") as AuthUser;
+  const classId = c.req.param("classId") ?? "";
+  const cls = await getClass(classId);
+  if (user.role !== "admin" && !(await isClassTeacher(classId, user.id))) {
+    throw new AppError(403, "Only the homeroom teacher, a teacher of this class, or an admin can view this matrix");
+  }
+  const semester = await resolveSemester(c);
+  const dimensions = await listDimensions();
+  const students = await query<any>(
+    `SELECT cs.student_id, u.name AS student_name, u.email AS student_email
+      FROM school_class_student cs JOIN users u ON u.id = cs.student_id
+      WHERE cs.class_id = ? ORDER BY u.name ASC`,
+    [classId],
+  );
+  const assessments = await query<any>(
+    `SELECT a.student_id, a.dimension_id, a.level, a.note, a.assessed_at, u.name AS assessed_by_name
+      FROM school_graduate_profile_assessment a
+      LEFT JOIN users u ON u.id = a.assessed_by
+      WHERE a.semester_id = ? AND a.student_id IN (SELECT student_id FROM school_class_student WHERE class_id = ?)`,
+    [semester.id, classId],
+  );
+  const byStudent: Record<string, Record<string, any>> = {};
+  for (const a of assessments) {
+    (byStudent[String(a.student_id)] ??= {})[String(a.dimension_id)] = {
+      level: a.level,
+      note: a.note,
+      assessed_at: a.assessed_at,
+      assessed_by_name: a.assessed_by_name,
+    };
+  }
+  return c.json({
+    class: { id: cls.id, name: cls.name, grade: cls.grade },
+    semester,
+    dimensions,
+    levels: GP_LEVELS,
+    students: students.map((s: any) => ({
+      student_id: s.student_id,
+      student_name: s.student_name,
+      student_email: s.student_email,
+      assessments: byStudent[String(s.student_id)] ?? {},
+    })),
+  });
+});
+
+const assessmentSchema = z.object({
+  student_id: z.string().min(1),
+  dimension_id: z.string().min(1),
+  semester_id: z.string().min(1),
+  level: z.enum(["MB", "SB", "BSH", "SAB"]),
+  note: z.string().max(1000).optional().nullable(),
+});
+
+router.post("/school/graduate-profile/assessments", authRequired, async (c) => {
+  const user = c.get("user") as AuthUser;
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = assessmentSchema.safeParse(body);
+  if (!parsed.success) throw new AppError(400, parsed.error.issues.map((i) => i.message).join("; "));
+  const d = parsed.data;
+  const student = await getUser(d.student_id);
+  if (!student) throw new AppError(404, "Student not found");
+  if (student.role !== "student") throw new AppError(400, "Only student-role users can be assessed");
+  await getDimension(d.dimension_id);
+  await getSemester(d.semester_id);
+  if (!(await canAssess(d.student_id, user))) {
+    throw new AppError(403, "Only the student's homeroom teacher or an admin can assess Profil Lulusan");
+  }
+  const id = crypto.randomUUID();
+  await query(
+    `INSERT INTO school_graduate_profile_assessment (id, student_id, dimension_id, semester_id, level, note, assessed_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE level = VALUES(level), note = VALUES(note), assessed_by = VALUES(assessed_by), assessed_at = NOW()`,
+    [id, d.student_id, d.dimension_id, d.semester_id, d.level, d.note ?? null, user.id],
+  );
+  const row = await queryOne<any>(
+    `SELECT a.*, dim.code AS dimension_code, dim.name AS dimension_name, u.name AS assessed_by_name
+      FROM school_graduate_profile_assessment a
+      JOIN school_graduate_profile_dimension dim ON dim.id = a.dimension_id
+      LEFT JOIN users u ON u.id = a.assessed_by
+      WHERE a.student_id = ? AND a.dimension_id = ? AND a.semester_id = ?`,
+    [d.student_id, d.dimension_id, d.semester_id],
+  );
+  return c.json(row, 201);
+});
+
+router.get("/school/students/:studentId/graduate-profile", authRequired, async (c) => {
+  const user = c.get("user") as AuthUser;
+  const studentId = c.req.param("studentId") ?? "";
+  const student = await getUser(studentId);
+  if (!student) throw new AppError(404, "Student not found");
+  if (!(await canViewStudentProfile(studentId, user))) {
+    throw new AppError(403, "You cannot view this student's Profil Lulusan");
+  }
+  const semester = await resolveSemester(c);
+  const dimensions = await listDimensions();
+  const assessments = await query<any>(
+    `SELECT a.dimension_id, a.level, a.note, a.assessed_at, u.name AS assessed_by_name
+      FROM school_graduate_profile_assessment a
+      LEFT JOIN users u ON u.id = a.assessed_by
+      WHERE a.student_id = ? AND a.semester_id = ?`,
+    [studentId, semester.id],
+  );
+  const byDim: Record<string, any> = {};
+  for (const a of assessments) {
+    byDim[String(a.dimension_id)] = {
+      level: a.level,
+      note: a.note,
+      assessed_at: a.assessed_at,
+      assessed_by_name: a.assessed_by_name,
+    };
+  }
+  return c.json({
+    student: { id: student.id, name: student.name, email: student.email },
+    semester,
+    levels: GP_LEVELS,
+    dimensions: dimensions.map((dim: any) => ({
+      ...dim,
+      level: byDim[String(dim.id)]?.level ?? null,
+      note: byDim[String(dim.id)]?.note ?? null,
+      assessed_at: byDim[String(dim.id)]?.assessed_at ?? null,
+      assessed_by_name: byDim[String(dim.id)]?.assessed_by_name ?? null,
+    })),
+  });
+});
+
 router.get("/school/my-children", authRequired, requireRole("parent"), async (c) => {
   const user = c.get("user") as AuthUser;
   return c.json(await query<any>(

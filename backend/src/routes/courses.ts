@@ -14,8 +14,6 @@ const courseSchema = z.object({
   short_introduction: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
   category_id: z.number().int().optional().nullable(),
-  price: z.number().optional().default(0),
-  is_paid: z.boolean().optional().default(false),
   status: z.enum(["draft", "published", "archived"]).optional().default("draft"),
   image: z.string().optional().nullable(),
   video_link: z.string().optional().nullable(),
@@ -92,8 +90,8 @@ router.post("/", authRequired, requireRole("instructor", "admin"), async (c) => 
   const slug = d.slug ? slugify(d.slug) : slugify(d.title);
   const id = crypto.randomUUID();
   await query(
-    "INSERT INTO lms_course (id, title, slug, short_introduction, description, category_id, instructor_id, price, is_paid, status, image, video_link, featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    [id, d.title, slug, d.short_introduction ?? null, d.description ?? null, d.category_id ?? null, user.id, d.price, d.is_paid ? 1 : 0, d.status, d.image ?? null, d.video_link ?? null, d.featured ? 1 : 0],
+    "INSERT INTO lms_course (id, title, slug, short_introduction, description, category_id, instructor_id, status, image, video_link, featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [id, d.title, slug, d.short_introduction ?? null, d.description ?? null, d.category_id ?? null, user.id, d.status, d.image ?? null, d.video_link ?? null, d.featured ? 1 : 0],
   );
   const course = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [id]);
   return c.json(course, 201);
@@ -113,7 +111,7 @@ router.patch("/:id", authRequired, requireRole("instructor", "admin"), async (c)
   const params: any[] = [];
   for (const [k, v] of Object.entries(d)) {
     if (v === undefined) continue;
-    if (k === "is_paid" || k === "featured") { fields.push(`${k} = ?`); params.push(v ? 1 : 0); }
+    if (k === "featured") { fields.push(`${k} = ?`); params.push(v ? 1 : 0); }
     else if (k === "slug") { fields.push("slug = ?"); params.push(slugify(String(v))); }
     else { fields.push(`${k} = ?`); params.push(v); }
   }

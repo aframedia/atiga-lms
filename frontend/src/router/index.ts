@@ -19,9 +19,8 @@ import InstructorCourses from '../pages/InstructorCourses.vue'
 import CourseBuilder from '../pages/CourseBuilder.vue'
 import LiveClasses from '../pages/LiveClasses.vue'
 import BatchDetail from '../pages/BatchDetail.vue'
-import MyPayments from '../pages/MyPayments.vue'
-import InstructorCoupons from '../pages/InstructorCoupons.vue'
 import VerifyCertificate from '../pages/VerifyCertificate.vue'
+import GraduateProfile from '../pages/GraduateProfile.vue'
 import SchoolDashboard from '../pages/SchoolDashboard.vue'
 import SchoolClasses from '../pages/SchoolClasses.vue'
 import SchoolClassDetail from '../pages/SchoolClassDetail.vue'
@@ -49,14 +48,13 @@ const router = createRouter({
     { path: '/setup', name: 'Setup', component: Setup },
     { path: '/dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
     { path: '/instructor/courses', name: 'InstructorCourses', component: InstructorCourses, meta: { requiresAuth: true, requiresInstructor: true } },
-    { path: '/instructor/coupons', name: 'InstructorCoupons', component: InstructorCoupons, meta: { requiresAuth: true, requiresInstructor: true } },
-    { path: '/payments', name: 'MyPayments', component: MyPayments, meta: { requiresAuth: true } },
     { path: '/instructor/courses/new', name: 'CourseBuilderNew', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
     { path: '/instructor/courses/:id/edit', name: 'CourseBuilderEdit', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
     { path: '/school', name: 'SchoolDashboard', component: SchoolDashboard, meta: { requiresAuth: true, requiresSchool: true } },
     { path: '/school/classes', name: 'SchoolClasses', component: SchoolClasses, meta: { requiresAuth: true, requiresSchool: true } },
     { path: '/school/classes/:id', name: 'SchoolClassDetail', component: SchoolClassDetail, meta: { requiresAuth: true } },
     { path: '/school/subjects', name: 'SchoolSubjects', component: SchoolSubjects, meta: { requiresAuth: true, requiresSchool: true } },
+    { path: '/school/graduate-profile', name: 'GraduateProfile', component: GraduateProfile, meta: { requiresAuth: true } },
   ],
 })
 

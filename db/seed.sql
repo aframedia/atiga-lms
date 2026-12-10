@@ -48,15 +48,15 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
 SET @course_web = UUID();
 SET @course_db = UUID();
 
-INSERT INTO lms_course (id, title, slug, short_introduction, description, category_id, instructor_id, price, is_paid, status) VALUES
+INSERT INTO lms_course (id, title, slug, short_introduction, description, category_id, instructor_id, status) VALUES
   (@course_web, 'Pengenalan Pemrograman Web', 'pengenalan-pemrograman-web',
    'Belajar membangun halaman web dari nol dengan HTML, CSS, dan JavaScript.',
    'Kursus pengantar pemrograman web: mulai dari struktur halaman HTML, styling dengan CSS, sampai interaktivitas dengan JavaScript dan DOM.',
-   @cat_programming_id, @user_instructor, 0, FALSE, 'published'),
+   @cat_programming_id, @user_instructor, 'published'),
   (@course_db, 'Dasar Basis Data MariaDB', 'dasar-basis-data-mariadb',
    'Memahami konsep basis data relasional dan SQL dengan MariaDB.',
    'Kursus dasar basis data: model relasional, perintah SQL (SELECT, INSERT, UPDATE, DELETE), serta perancangan tabel dan relasi di MariaDB.',
-   @cat_data_id, @user_instructor, 149000, TRUE, 'published');
+   @cat_data_id, @user_instructor, 'published');
 
 -- ---------------------------------------------------------------------------
 -- Course 1 — Chapter 1: Dasar HTML & CSS (3 lessons)
@@ -214,13 +214,6 @@ INSERT INTO lms_discussion (id, lesson_id, user_id, parent_id, content) VALUES
    'Tidak wajib — <header> dipakai untuk bagian pengantar halaman atau section. Silakan tanya lagi kalau ada yang belum jelas.');
 
 -- ---------------------------------------------------------------------------
--- Coupons: WELCOME10 (10% off, all courses) and MARIA50 (50% off, course 2)
--- ---------------------------------------------------------------------------
-INSERT INTO lms_coupon (id, code, discount_type, discount_value, max_uses, valid_from, valid_until, course_id, is_active, created_by) VALUES
-  (UUID(), 'WELCOME10', 'percent', 10, NULL, NULL, NULL, NULL, 1, @user_instructor),
-  (UUID(), 'MARIA50', 'percent', 50, NULL, NULL, NULL, @course_db, 1, @user_instructor);
-
--- ---------------------------------------------------------------------------
 -- School foundation (SMP, Kurikulum Merdeka): tahun ajaran, semester, rombel,
 -- mata pelajaran, siswa per kelas, dan tautan orang tua
 -- ---------------------------------------------------------------------------
@@ -278,3 +271,17 @@ INSERT INTO school_class_subject (id, class_id, subject_id, teacher_id) VALUES
 
 INSERT INTO school_parent_student (id, parent_id, student_id, relationship) VALUES
   (UUID(), @user_parent, @user_student1, 'Orang Tua');
+
+-- ---------------------------------------------------------------------------
+-- Profil Lulusan (Permendikdasmen No. 10/2025 Pasal 4; Permendikdasmen
+-- No. 13/2025): 8 dimensi, menggantikan P5. Penilaian: MB, SB, BSH, SAB.
+-- ---------------------------------------------------------------------------
+INSERT INTO school_graduate_profile_dimension (id, code, name, description, idx) VALUES
+  (UUID(), 'IMAN', 'Keimanan dan ketakwaan kepada Tuhan Yang Maha Esa', 'Keyakinan teguh akan keberadaan Tuhan Yang Maha Esa dan menghayati serta mengamalkan nilai-nilai spiritual dalam kehidupan sehari-hari.', 1),
+  (UUID(), 'WARGA', 'Kewargaan', 'Rasa cinta tanah air, menghargai keberagaman budaya, menaati aturan dan norma sosial, kepedulian dan tanggung jawab sosial, serta berkomitmen menyelesaikan masalah nyata terkait keberlanjutan, lingkungan, dan harmoni antar bangsa.', 2),
+  (UUID(), 'NALAR', 'Penalaran kritis', 'Berpikir secara logis, analitis, dan reflektif dalam memahami, mengevaluasi, serta memproses informasi untuk menyelesaikan masalah.', 3),
+  (UUID(), 'KREATIF', 'Kreativitas', 'Berpikir secara inovatif, fleksibel, dan orisinal dalam mengolah ide atau informasi untuk menciptakan solusi yang unik dan bermanfaat.', 4),
+  (UUID(), 'KOLABORASI', 'Kolaborasi', 'Bekerja sama secara efektif dengan orang lain secara gotong royong untuk mencapai tujuan bersama melalui pembagian peran dan tanggung jawab.', 5),
+  (UUID(), 'MANDIRI', 'Kemandirian', 'Bertanggung jawab atas proses dan hasil belajarnya sendiri, berinisiatif, mengatasi hambatan, dan menyelesaikan tugas tanpa bergantung pada orang lain.', 6),
+  (UUID(), 'SEHAT', 'Kesehatan', 'Fisik yang prima, bugar, dan sehat, serta menjaga keseimbangan kesehatan mental dan fisik untuk mewujudkan kesejahteraan lahir dan batin.', 7),
+  (UUID(), 'KOMUNIKASI', 'Komunikasi', 'Kemampuan komunikasi intrapribadi untuk refleksi dan antarpribadi untuk menyampaikan ide, gagasan, dan informasi baik lisan maupun tulisan serta berinteraksi secara efektif dalam berbagai situasi.', 8);
