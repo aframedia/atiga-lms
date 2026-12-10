@@ -12,7 +12,7 @@
       <p class="course-card-intro">{{ course.short_introduction || course.description || '' }}</p>
       <p class="course-card-meta">{{ instructorName }}</p>
       <div class="course-card-footer">
-        <RouterLink :to="`/courses/${course.slug}`" class="btn btn-primary btn-sm">View course</RouterLink>
+        <RouterLink :to="`/courses/${course.slug}`" class="btn btn-primary btn-sm">Lihat mapel</RouterLink>
       </div>
     </div>
   </article>

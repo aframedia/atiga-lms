@@ -1,14 +1,14 @@
 <template>
   <div class="container section">
-    <h1>Programs</h1>
-    <p class="muted">Curated learning paths bundling several courses.</p>
-    <p v-if="loading" class="muted">Loading programs…</p>
+    <h1>Program</h1>
+    <p class="muted">Jalur belajar pilihan yang menggabungkan beberapa mapel.</p>
+    <p v-if="loading" class="muted">Memuat program…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="programs.length" class="cards-grid">
       <div v-for="p in programs" :key="p.id" class="card">
         <h3>{{ p.title }}</h3>
         <p>{{ p.description || '' }}</p>
-        <p class="muted">{{ p.course_count ?? (p.courses || []).length }} course(s) · {{ p.status }}</p>
+        <p class="muted">{{ p.course_count ?? (p.courses || []).length }} mapel · {{ p.status }}</p>
         <div v-if="(p.courses || []).length">
           <ul>
             <li v-for="c in p.courses" :key="c.id">
@@ -16,10 +16,10 @@
             </li>
           </ul>
         </div>
-        <button v-else class="btn btn-ghost" @click="loadDetail(p)">View courses</button>
+        <button v-else class="btn btn-ghost" @click="loadDetail(p)">Lihat mapel</button>
       </div>
     </div>
-    <p v-else class="muted">No programs yet.</p>
+    <p v-else class="muted">Belum ada program.</p>
   </div>
 </template>
 

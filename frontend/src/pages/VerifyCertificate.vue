@@ -6,7 +6,7 @@
     <div v-else-if="cert" class="card cert-card">
       <p class="cert-valid">✓ Valid certificate</p>
       <p><strong>{{ cert.user_name || 'Student' }}</strong> has successfully completed</p>
-      <h2>{{ cert.course_title || 'Course' }}</h2>
+      <h2>{{ cert.course_title || 'Mapel' }}</h2>
       <p class="muted">Certificate ID: {{ cert.certificate_id }}</p>
       <p class="muted">Issued: {{ cert.issued_at || '—' }}</p>
       <div class="row-actions">

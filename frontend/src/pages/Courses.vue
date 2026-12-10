@@ -1,19 +1,19 @@
 <template>
   <div class="container section">
-    <h1>Courses</h1>
+    <h1>Mata Pelajaran</h1>
     <div class="filters">
-      <input v-model="search" type="search" placeholder="Search courses…" class="input" @input="onSearch" />
+      <input v-model="search" type="search" placeholder="Cari mata pelajaran…" class="input" @input="onSearch" />
       <select v-model="category" class="input" @change="load">
-        <option value="">All categories</option>
+        <option value="">Semua kategori</option>
         <option v-for="cat in categories" :key="cat.id" :value="String(cat.id)">{{ cat.name }}</option>
       </select>
     </div>
-    <p v-if="loading" class="muted">Loading courses…</p>
+    <p v-if="loading" class="muted">Memuat mata pelajaran…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="filtered.length" class="cards-grid">
       <CourseCard v-for="c in filtered" :key="c.id" :course="c" />
     </div>
-    <p v-else class="muted">No courses found.</p>
+    <p v-else class="muted">Tidak ada mata pelajaran.</p>
   </div>
 </template>
 
@@ -56,7 +56,7 @@ async function load() {
   try {
     await store.fetchCourses()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load courses'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mata pelajaran'
   } finally {
     loading.value = false
   }

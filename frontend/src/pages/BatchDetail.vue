@@ -1,32 +1,32 @@
 <template>
   <div class="container section">
-    <p v-if="loading" class="muted">Loading batch…</p>
+    <p v-if="loading" class="muted">Memuat rombel…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <template v-else-if="batch">
       <div class="detail-head">
         <div>
           <h1>{{ batch.title }}</h1>
           <p class="muted">
-            <RouterLink v-if="batch.course_slug" :to="`/courses/${batch.course_slug}`">{{ batch.course_title || 'Course' }}</RouterLink>
+            <RouterLink v-if="batch.course_slug" :to="`/courses/${batch.course_slug}`">{{ batch.course_title || 'Mapel' }}</RouterLink>
             <span v-else>{{ batch.course_title || '' }}</span>
             <span v-if="batch.start_date"> · {{ batch.start_date }}</span>
             <span v-if="batch.end_date"> – {{ batch.end_date }}</span>
           </p>
           <p>
             <span :class="['badge', batch.status === 'completed' ? 'badge-success' : batch.status === 'cancelled' ? 'badge-archived' : 'badge-draft']">{{ batch.status || 'upcoming' }}</span>
-            <span class="muted"> · {{ batch.enrolled_count ?? 0 }}{{ batch.seats ? ` / ${batch.seats}` : '' }} enrolled</span>
+            <span class="muted"> · {{ batch.enrolled_count ?? 0 }}{{ batch.seats ? ` / ${batch.seats}` : '' }} gabung</span>
           </p>
         </div>
         <div class="row-actions">
           <button v-if="canEnroll" class="btn btn-primary" :disabled="enrolling" @click="enroll">
-            {{ enrolling ? 'Enrolling…' : 'Enroll in batch' }}
+            {{ enrolling ? 'Menggabungkan…' : 'Gabung Rombel' }}
           </button>
-          <span v-else-if="enrolled" class="badge badge-success">Enrolled</span>
+          <span v-else-if="enrolled" class="badge badge-success">Sudah Gabung</span>
           <RouterLink
             v-if="canManage"
             :to="`/live-classes?batch=${batch.id}&course=${batch.course_id}`"
             class="btn btn-primary"
-          >Create live class</RouterLink>
+          >Buat kelas live</RouterLink>
         </div>
       </div>
 
@@ -34,43 +34,43 @@
       <p v-if="actionError" class="error">{{ actionError }}</p>
 
       <div v-if="canManage" class="card">
-        <h2>Edit batch</h2>
+        <h2>Ubah rombel</h2>
         <form class="form" @submit.prevent="saveBatch">
-          <label>Title
+          <label>Judul
             <input v-model="editForm.title" class="input" required maxlength="255" />
           </label>
-          <label>Start date
+          <label>Tanggal mulai
             <input v-model="editForm.start_date" type="date" class="input" />
           </label>
-          <label>End date
+          <label>Tanggal selesai
             <input v-model="editForm.end_date" type="date" class="input" />
           </label>
-          <label>Seats
+          <label>Kursi
             <input v-model.number="editForm.seats" type="number" min="0" class="input" />
           </label>
           <label>Status
             <select v-model="editForm.status" class="input">
-              <option value="upcoming">Upcoming</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="upcoming">Mendatang</option>
+              <option value="ongoing">Berlangsung</option>
+              <option value="completed">Selesai</option>
+              <option value="cancelled">Dibatalkan</option>
             </select>
           </label>
           <div class="row-actions">
-            <button class="btn btn-primary" type="submit" :disabled="savingBatch">{{ savingBatch ? 'Saving…' : 'Save batch' }}</button>
-            <button class="btn btn-ghost" type="button" :disabled="deleting" @click="removeBatch">Delete batch</button>
+            <button class="btn btn-primary" type="submit" :disabled="savingBatch">{{ savingBatch ? 'Menyimpan…' : 'Simpan rombel' }}</button>
+            <button class="btn btn-ghost" type="button" :disabled="deleting" @click="removeBatch">Hapus rombel</button>
           </div>
         </form>
       </div>
 
-      <h2>Schedule</h2>
+      <h2>Jadwal</h2>
       <div v-if="schedule.length" class="cards-grid">
         <div v-for="lc in schedule" :key="lc.id" class="card">
           <span :class="['badge', lc.status === 'live' ? 'badge-success' : lc.status === 'ended' ? 'badge-archived' : 'badge-draft']">
-            {{ lc.status === 'live' ? 'Live now' : lc.status === 'ended' ? 'Ended' : 'Scheduled' }}
+            {{ lc.status === 'live' ? 'Sedang live' : lc.status === 'ended' ? 'Selesai' : 'Terjadwal' }}
           </span>
           <h3>{{ lc.title }}</h3>
-          <p class="muted" v-if="lc.instructor_name">Instructor: {{ lc.instructor_name }}</p>
+          <p class="muted" v-if="lc.instructor_name">Guru: {{ lc.instructor_name }}</p>
           <p>{{ formatDate(lc.start_time) }} · {{ lc.duration_minutes ?? 60 }} min</p>
           <p v-if="lc.description">{{ lc.description }}</p>
           <div class="row-actions">
@@ -80,17 +80,17 @@
               target="_blank"
               rel="noopener"
               class="btn btn-primary btn-sm"
-            >Join live class</a>
-            <span v-else-if="lc.meeting_url && lc.status === 'scheduled'" class="muted">Join link appears 15 minutes before start</span>
-            <span v-else-if="!lc.meeting_url && lc.status !== 'ended'" class="muted">Link hidden — enroll first</span>
-            <span v-else-if="lc.status === 'ended'" class="muted">Class ended</span>
+            >Gabung kelas live</a>
+            <span v-else-if="lc.meeting_url && lc.status === 'scheduled'" class="muted">Tautan gabung muncul 15 menit sebelum mulai</span>
+            <span v-else-if="!lc.meeting_url && lc.status !== 'ended'" class="muted">Tautan disembunyikan — gabung dulu</span>
+            <span v-else-if="lc.status === 'ended'" class="muted">Kelas selesai</span>
           </div>
         </div>
       </div>
-      <p v-else class="muted">No live classes scheduled for this batch yet.</p>
+      <p v-else class="muted">Belum ada kelas live yang dijadwalkan untuk rombel ini.</p>
 
       <div v-if="canManage" class="section">
-        <h2>Students ({{ students.length }})</h2>
+        <h2>Siswa ({{ students.length }})</h2>
         <div v-if="students.length" class="cards-grid">
           <div v-for="s in students" :key="s.id" class="card">
             <h3>{{ s.name }}</h3>
@@ -98,7 +98,7 @@
             <span class="badge">{{ s.status || 'enrolled' }}</span>
           </div>
         </div>
-        <p v-else class="muted">No students enrolled yet.</p>
+        <p v-else class="muted">Belum ada siswa yang gabung.</p>
       </div>
     </template>
   </div>
@@ -201,10 +201,10 @@ async function enroll() {
   try {
     await api.post(`/api/batches/${batch.value.id}/enroll`, {})
     enrolled.value = true
-    success.value = 'Enrolled in batch.'
+    success.value = 'Berhasil gabung rombel.'
     await load()
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Enrollment failed'
+    const msg = e instanceof Error ? e.message : 'Gagal gabung'
     if (msg.includes('Already enrolled')) enrolled.value = true
     else actionError.value = msg
   } finally {
@@ -226,7 +226,7 @@ async function saveBatch() {
       status: editForm.value.status,
     })
     batch.value = { ...batch.value, ...updated }
-    success.value = 'Batch updated.'
+    success.value = 'Rombel diperbarui.'
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Failed to update batch'
   } finally {
@@ -236,7 +236,7 @@ async function saveBatch() {
 
 async function removeBatch() {
   if (!batch.value) return
-  if (!window.confirm(`Delete batch "${batch.value.title}"? This cannot be undone.`)) return
+  if (!window.confirm(`Hapus rombel "${batch.value.title}"? This cannot be undone.`)) return
   deleting.value = true
   actionError.value = ''
   try {

@@ -1,19 +1,19 @@
 <template>
   <div class="container section">
-    <p v-if="loading" class="muted">Loading course…</p>
+    <p v-if="loading" class="muted">Memuat mapel…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="course">
       <div class="detail-head">
         <div>
           <h1>{{ course.title }}</h1>
           <p class="muted">{{ course.short_introduction || '' }}</p>
-          <p><strong>Instructor:</strong> {{ instructorName }}</p>
+          <p><strong>Guru:</strong> {{ instructorName }}</p>
         </div>
         <div class="detail-actions">
           <button v-if="!enrolled" class="btn btn-primary" :disabled="enrolling" @click="onEnroll">
-            {{ enrolling ? 'Enrolling…' : 'Enroll now' }}
+            {{ enrolling ? 'Menggabungkan…' : 'Gabung sekarang' }}
           </button>
-          <span v-else class="badge badge-success">Enrolled</span>
+          <span v-else class="badge badge-success">Sudah Gabung</span>
         </div>
       </div>
       <p v-if="enrollMessage" class="success">{{ enrollMessage }}</p>
@@ -21,9 +21,9 @@
 
       <ProgressBar v-if="enrolled" :percent="progressPercent" />
       <div v-if="enrolled" class="card cert-box">
-        <h2>Certificate</h2>
+        <h2>Sertifikat</h2>
         <div v-if="certificate">
-          <p class="success">You have earned a certificate for this course.</p>
+          <p class="success">Anda telah mendapatkan sertifikat untuk mapel ini.</p>
           <p class="muted">{{ certificate.certificate_id }} · {{ certificate.issued_at || '' }}</p>
           <div class="row-actions">
             <a v-if="certificate.pdf_url" class="btn btn-primary" :href="certificate.pdf_url" target="_blank" rel="noopener">Download PDF</a>
@@ -31,42 +31,42 @@
           </div>
         </div>
         <div v-else-if="progressPercent >= 100">
-          <p>You have completed 100% of this course — claim your certificate.</p>
+          <p>Anda telah menyelesaikan 100% mapel ini — klaim sertifikat Anda.</p>
           <button class="btn btn-primary" :disabled="certClaiming" @click="claimCertificate">
-            {{ certClaiming ? 'Claiming…' : 'Claim certificate' }}
+            {{ certClaiming ? 'Mengklaim…' : 'Klaim sertifikat' }}
           </button>
           <p v-if="certError" class="error">{{ certError }}</p>
         </div>
         <p v-else class="muted">
-          Complete {{ remainingLessons }} more {{ remainingLessons === 1 ? 'lesson' : 'lessons' }} to earn your certificate ({{ progressPercent }}% complete).
+          Selesaikan {{ remainingLessons }} {{ remainingLessons === 1 ? 'pelajaran' : 'pelajaran' }} lagi untuk mendapatkan sertifikat ({{ progressPercent }}% selesai).
         </p>
       </div>
       <p>{{ course.description || '' }}</p>
-      <h2>Course outline</h2>
+      <h2>Garis besar mapel</h2>
       <CourseOutline :chapters="course.chapters || []" :course-slug="course.slug" :completed-ids="completedIds" />
 
-      <h2>Reviews</h2>
+      <h2>Ulasan</h2>
       <div v-if="reviews.length">
         <div v-for="r in reviews" :key="r.id" class="review">
-          <strong>{{ r.user_name || 'Student' }}</strong>
+          <strong>{{ r.user_name || 'Siswa' }}</strong>
           <span v-if="r.rating"> — {{ r.rating }}/5</span>
           <p>{{ r.review || r.comment || r.content || '' }}</p>
         </div>
       </div>
-      <p v-else class="muted">No reviews yet.</p>
+      <p v-else class="muted">Belum ada ulasan.</p>
 
       <form v-if="enrolled" class="form review-form" @submit.prevent="submitReview">
-        <h3>Write a review</h3>
+        <h3>Tulis ulasan</h3>
         <label>Rating
           <select v-model.number="reviewRating" class="input">
             <option :value="5">5</option><option :value="4">4</option><option :value="3">3</option><option :value="2">2</option><option :value="1">1</option>
           </select>
         </label>
-        <label>Comment
+        <label>Komentar
           <textarea v-model="reviewComment" class="input" rows="3" required></textarea>
         </label>
         <p v-if="reviewError" class="error">{{ reviewError }}</p>
-        <button class="btn btn-primary" type="submit">Submit review</button>
+        <button class="btn btn-primary" type="submit">Kirim ulasan</button>
       </form>
     </div>
   </div>
@@ -156,7 +156,7 @@ async function load() {
       }
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load course'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mapel'
   } finally {
     loading.value = false
   }
@@ -169,7 +169,7 @@ async function claimCertificate() {
   try {
     certificate.value = await api.post<Certificate>(`/api/courses/${course.value.id}/certificate`, {})
   } catch (e) {
-    certError.value = e instanceof Error ? e.message : 'Failed to claim certificate'
+    certError.value = e instanceof Error ? e.message : 'Gagal mengklaim sertifikat'
   } finally {
     certClaiming.value = false
   }
@@ -185,11 +185,11 @@ async function onEnroll() {
   enrollError.value = ''
   try {
     await store.enroll(course.value.id)
-    enrollMessage.value = 'Enrolled successfully.'
+    enrollMessage.value = 'Berhasil gabung.'
     progressPercent.value = await store.fetchProgress(course.value.id).catch(() => 0)
     completedIds.value = store.completedLessonIds
   } catch (e) {
-    enrollError.value = e instanceof Error ? e.message : 'Enrollment failed'
+    enrollError.value = e instanceof Error ? e.message : 'Gagal gabung'
   } finally {
     enrolling.value = false
   }
@@ -204,7 +204,7 @@ async function submitReview() {
     const data = await api.get<{ reviews?: Review[] } | Review[]>(`/api/courses/${course.value.id}/reviews`, false).catch(() => null)
     if (data) reviews.value = Array.isArray(data) ? data : (data.reviews ?? reviews.value)
   } catch (e) {
-    reviewError.value = e instanceof Error ? e.message : 'Failed to submit review'
+    reviewError.value = e instanceof Error ? e.message : 'Gagal mengirim ulasan'
   }
 }
 

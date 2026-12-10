@@ -1,7 +1,7 @@
 <template>
   <div class="container section">
-    <h1>Statistics</h1>
-    <p v-if="loading" class="muted">Loading statistics…</p>
+    <h1>Statistik</h1>
+    <p v-if="loading" class="muted">Memuat statistik…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else>
       <div class="cards-grid">
@@ -11,17 +11,17 @@
         </div>
       </div>
       <div v-if="progress.length" class="section">
-        <h2>Progress per course</h2>
+        <h2>Progres per mapel</h2>
         <div class="cards-grid">
           <div v-for="p in progress" :key="p.course_id" class="card">
             <h3>{{ p.course_title }}</h3>
             <ProgressBar :percent="p.percent" />
-            <p class="muted">{{ p.completed_lessons }} / {{ p.total_lessons }} lessons</p>
+            <p class="muted">{{ p.completed_lessons }} / {{ p.total_lessons }} pelajaran</p>
             <RouterLink :to="`/courses/${p.course_slug}`">Continue</RouterLink>
           </div>
         </div>
       </div>
-      <p v-if="!Object.keys(scalarStats).length && !progress.length" class="muted">No statistics available yet.</p>
+      <p v-if="!Object.keys(scalarStats).length && !progress.length" class="muted">Belum ada statistik.</p>
     </div>
   </div>
 </template>

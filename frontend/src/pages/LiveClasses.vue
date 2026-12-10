@@ -2,11 +2,11 @@
   <div class="container section">
     <div class="detail-head">
       <div>
-        <h1>Live Classes</h1>
-        <p class="muted">Scheduled live sessions for your courses and batches.</p>
+        <h1>Kelas Live</h1>
+        <p class="muted">Jadwal kelas live untuk mapel dan rombel Anda.</p>
       </div>
       <button v-if="auth.isInstructor" class="btn btn-primary" @click="showCreate = !showCreate">
-        {{ showCreate ? 'Cancel' : 'Create live class' }}
+        {{ showCreate ? 'Batal' : 'Buat kelas live' }}
       </button>
     </div>
 
@@ -14,38 +14,38 @@
     <p v-if="success" class="success">{{ success }}</p>
 
     <div v-if="showCreate && auth.isInstructor" class="card">
-      <h2>{{ editing ? 'Edit live class' : 'Create live class' }}</h2>
+      <h2>{{ editing ? 'Ubah kelas live' : 'Buat kelas live' }}</h2>
       <form class="form" @submit.prevent="saveClass">
-        <label>Course
+        <label>Mata Pelajaran
           <select v-model="form.course_id" class="input" required @change="onCourseChange">
-            <option value="" disabled>Select a course</option>
+            <option value="" disabled>Pilih mata pelajaran</option>
             <option v-for="c in myCourses" :key="c.id" :value="c.id">{{ c.title }}</option>
           </select>
         </label>
-        <label>Batch (optional)
+        <label>Rombel (opsional)
           <select v-model="form.batch_id" class="input">
-            <option value="">No batch — course-wide class</option>
+            <option value="">Tanpa rombel — kelas untuk semua rombel</option>
             <option v-for="b in batchesForCourse" :key="b.id" :value="b.id">{{ b.title }}</option>
           </select>
         </label>
-        <label>Title
+        <label>Judul
           <input v-model="form.title" class="input" required maxlength="255" />
         </label>
-        <label>Description
+        <label>Deskripsi
           <textarea v-model="form.description" class="input" rows="3"></textarea>
         </label>
-        <label>Start time
+        <label>Waktu mulai
           <input v-model="form.start_time" type="datetime-local" class="input" required />
         </label>
-        <label>Duration (minutes)
+        <label>Durasi (menit)
           <input v-model.number="form.duration_minutes" type="number" min="1" max="480" class="input" required />
         </label>
-        <label>Meeting URL
+        <label>Tautan meeting
           <input v-model="form.meeting_url" type="url" class="input" placeholder="https://meet.example.com/..." />
         </label>
         <div class="row-actions">
-          <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Saving…' : 'Save live class' }}</button>
-          <button v-if="editing" class="btn btn-ghost" type="button" @click="cancelEdit">Cancel edit</button>
+          <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan kelas live' }}</button>
+          <button v-if="editing" class="btn btn-ghost" type="button" @click="cancelEdit">Batalkan perubahan</button>
         </div>
         <p v-if="formError" class="error">{{ formError }}</p>
       </form>
@@ -53,18 +53,18 @@
 
     <div class="filters">
       <select v-model="courseFilter" class="input" @change="load">
-        <option value="">All courses</option>
+        <option value="">Semua mapel</option>
         <option v-for="c in allCourses" :key="c.id" :value="c.id">{{ c.title }}</option>
       </select>
       <select v-model="batchFilter" class="input" @change="load">
-        <option value="">All batches</option>
+        <option value="">Semua rombel</option>
         <option v-for="b in allBatches" :key="b.id" :value="b.id">{{ b.title }}</option>
       </select>
-      <button :class="['btn', tab === 'upcoming' ? 'btn-primary' : 'btn-ghost']" @click="tab = 'upcoming'">Upcoming</button>
-      <button :class="['btn', tab === 'past' ? 'btn-primary' : 'btn-ghost']" @click="tab = 'past'">Past</button>
+      <button :class="['btn', tab === 'upcoming' ? 'btn-primary' : 'btn-ghost']" @click="tab = 'upcoming'">Mendatang</button>
+      <button :class="['btn', tab === 'past' ? 'btn-primary' : 'btn-ghost']" @click="tab = 'past'">Lalu</button>
     </div>
 
-    <p v-if="loading" class="muted">Loading live classes…</p>
+    <p v-if="loading" class="muted">Memuat kelas live…</p>
     <div v-else-if="visible.length" class="cards-grid">
       <div v-for="lc in visible" :key="lc.id" class="card">
         <span :class="['badge', statusBadge(lc.status)]">{{ statusLabel(lc.status) }}</span>
@@ -80,10 +80,10 @@
             target="_blank"
             rel="noopener"
             class="btn btn-primary btn-sm"
-          >Join live class</a>
-          <span v-else-if="lc.meeting_url && lc.status === 'scheduled'" class="muted">Join link appears 15 minutes before start</span>
-          <span v-else-if="!lc.meeting_url && lc.status !== 'ended'" class="muted">Link hidden — enroll first</span>
-          <span v-else-if="lc.status === 'ended'" class="muted">Class ended</span>
+          >Gabung kelas live</a>
+          <span v-else-if="lc.meeting_url && lc.status === 'scheduled'" class="muted">Tautan gabung muncul 15 menit sebelum mulai</span>
+          <span v-else-if="!lc.meeting_url && lc.status !== 'ended'" class="muted">Tautan disembunyikan — gabung dulu</span>
+          <span v-else-if="lc.status === 'ended'" class="muted">Kelas selesai</span>
           <template v-if="canManage(lc)">
             <button class="btn btn-ghost btn-sm" :disabled="lc.status !== 'scheduled'" @click="startEdit(lc)">Edit</button>
             <button class="btn btn-ghost btn-sm" :disabled="lc.status !== 'scheduled'" @click="removeClass(lc)">Delete</button>
@@ -91,7 +91,7 @@
         </div>
       </div>
     </div>
-    <p v-else class="muted">No live classes {{ tab === 'upcoming' ? 'upcoming' : 'in the past' }}.</p>
+    <p v-else class="muted">Tidak ada kelas live {{ tab === 'upcoming' ? 'mendatang' : 'yang lalu' }}.</p>
   </div>
 </template>
 
@@ -156,9 +156,9 @@ const visible = computed(() =>
 )
 
 function statusLabel(status?: string) {
-  if (status === 'live') return 'Live now'
-  if (status === 'ended') return 'Ended'
-  return 'Scheduled'
+  if (status === 'live') return 'Sedang live'
+  if (status === 'ended') return 'Selesai'
+  return 'Terjadwal'
 }
 
 function statusBadge(status?: string) {
@@ -216,7 +216,7 @@ async function load() {
     // students see meeting URLs) and omitted when logged out.
     classes.value = await api.get<LiveClass[]>(`/api/live-classes${qs ? `?${qs}` : ''}`)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load live classes'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat kelas live'
   } finally {
     loading.value = false
   }
@@ -231,7 +231,7 @@ async function loadMeta() {
       myCourses.value = await api.get<Course[]>('/api/courses/mine')
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load courses and batches'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mapel dan rombel'
   }
 }
 
@@ -274,30 +274,30 @@ async function saveClass() {
     }
     if (editing.value) {
       await api.patch(`/api/live-classes/${editing.value.id}`, payload)
-      success.value = 'Live class updated.'
+      success.value = 'Kelas live diperbarui.'
     } else {
       await api.post('/api/live-classes', payload)
-      success.value = 'Live class created.'
+      success.value = 'Kelas live dibuat.'
     }
     cancelEdit()
     await load()
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Failed to save live class'
+    formError.value = e instanceof Error ? e.message : 'Gagal menyimpan kelas live'
   } finally {
     saving.value = false
   }
 }
 
 async function removeClass(lc: LiveClass) {
-  if (!window.confirm(`Delete live class "${lc.title}"? This cannot be undone.`)) return
+  if (!window.confirm(`Hapus kelas live "${lc.title}"? Tindakan ini tidak bisa dibatalkan.`)) return
   error.value = ''
   success.value = ''
   try {
     await api.del(`/api/live-classes/${lc.id}`)
     classes.value = classes.value.filter((x) => String(x.id) !== String(lc.id))
-    success.value = `"${lc.title}" was deleted.`
+    success.value = `"Kelas live ${lc.title}" dihapus.`
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to delete live class'
+    error.value = e instanceof Error ? e.message : 'Gagal menghapus kelas live'
   }
 }
 

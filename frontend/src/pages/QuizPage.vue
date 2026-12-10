@@ -1,12 +1,12 @@
 <template>
   <div class="container section">
-    <p v-if="loading" class="muted">Loading quiz…</p>
+    <p v-if="loading" class="muted">Memuat kuis…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="quiz">
       <h1>{{ quiz.title }}</h1>
       <p class="muted">{{ quiz.description || '' }}</p>
-      <p class="muted" v-if="quiz.course_title">Course: {{ quiz.course_title }}</p>
-      <p class="muted" v-if="quiz.passing_score !== undefined">Passing score: {{ quiz.passing_score }}%</p>
+      <p class="muted" v-if="quiz.course_title">Mapel: {{ quiz.course_title }}</p>
+      <p class="muted" v-if="quiz.passing_score !== undefined">Nilai lulus: {{ quiz.passing_score }}%</p>
       <div v-if="!result">
         <form @submit.prevent="submit">
           <Quiz
@@ -18,18 +18,18 @@
             @update:model-value="(v) => (answers[String(q.id)] = v)"
           />
           <p v-if="submitError" class="error">{{ submitError }}</p>
-          <button class="btn btn-primary" type="submit" :disabled="submitting">{{ submitting ? 'Submitting…' : 'Submit quiz' }}</button>
+          <button class="btn btn-primary" type="submit" :disabled="submitting">{{ submitting ? 'Mengirim…' : 'Kirim kuis' }}</button>
         </form>
       </div>
       <div v-else class="result-card">
-        <h2>{{ result.passed ? 'Passed! 🎉' : 'Not passed yet' }}</h2>
+        <h2>{{ result.passed ? 'Lulus! 🎉' : 'Belum lulus' }}</h2>
         <p>
-          Score: <strong>{{ result.score }}</strong>
+          Nilai: <strong>{{ result.score }}</strong>
           <span v-if="result.total !== undefined"> / {{ result.total }}</span>
           <span v-if="result.percentage !== undefined"> ({{ result.percentage }}%)</span>
         </p>
-        <button class="btn btn-ghost" @click="retry">Try again</button>
-        <RouterLink to="/quizzes" class="btn btn-ghost">All quizzes</RouterLink>
+        <button class="btn btn-ghost" @click="retry">Coba lagi</button>
+        <RouterLink to="/quizzes" class="btn btn-ghost">Semua kuis</RouterLink>
       </div>
     </div>
   </div>

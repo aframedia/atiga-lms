@@ -1,26 +1,26 @@
 <template>
   <div class="container section">
-    <h1>Profile</h1>
-    <p v-if="loading" class="muted">Loading profile…</p>
+    <h1>Profil</h1>
+    <p v-if="loading" class="muted">Memuat profil…</p>
     <div v-else>
       <div class="card">
-        <p><strong>Name:</strong> {{ auth.user?.name || '—' }}</p>
+        <p><strong>Nama:</strong> {{ auth.user?.name || '—' }}</p>
         <p><strong>Email:</strong> {{ auth.user?.email || '—' }}</p>
-        <p><strong>Role:</strong> {{ auth.user?.role || 'student' }}</p>
+        <p><strong>Peran:</strong> {{ auth.user?.role || 'student' }}</p>
       </div>
-      <h2>My enrollments</h2>
+      <h2>Mapel yang saya ikuti</h2>
       <div v-if="enrollments.length" class="cards-grid">
         <div v-for="e in enrollments" :key="e.id" class="card">
           <h3>{{ enrollmentTitle(e) }}</h3>
           <ProgressBar :percent="progressMap[String(e.course_id)] || 0" />
-          <RouterLink v-if="e.course_slug || e.slug" :to="`/courses/${e.course_slug || e.slug}`">Continue learning</RouterLink>
+          <RouterLink v-if="e.course_slug || e.slug" :to="`/courses/${e.course_slug || e.slug}`">Lanjutkan belajar</RouterLink>
         </div>
       </div>
-      <p v-else class="muted">No enrollments yet.</p>
-      <h2>My certificates</h2>
+      <p v-else class="muted">Belum ada mapel yang diikuti.</p>
+      <h2>Sertifikat saya</h2>
       <div v-if="certificates.length">
         <div v-for="c in certificates" :key="c.id" class="card">
-          <p><strong>{{ c.course_title || c.course?.title || 'Course' }}</strong></p>
+          <p><strong>{{ c.course_title || c.course?.title || 'Mapel' }}</strong></p>
           <p class="muted">{{ c.certificate_id || '' }} · {{ c.issued_at || '' }}</p>
           <div class="row-actions">
             <a v-if="c.pdf_url" class="btn btn-primary" :href="c.pdf_url" target="_blank" rel="noopener">Download PDF</a>
@@ -28,7 +28,7 @@
           </div>
         </div>
       </div>
-      <p v-else class="muted">No certificates yet.</p>
+      <p v-else class="muted">Belum ada sertifikat.</p>
     </div>
   </div>
 </template>
@@ -47,7 +47,7 @@ const progressMap = ref<Record<string, number>>({})
 const loading = ref(false)
 
 function enrollmentTitle(e: Enrollment) {
-  return e.course_title || e.course?.title || 'Course'
+  return e.course_title || e.course?.title || 'Mapel'
 }
 
 onMounted(async () => {

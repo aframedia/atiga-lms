@@ -1,8 +1,8 @@
 <template>
   <div class="container section">
-    <h1>Dashboard</h1>
-    <p class="muted">Welcome, {{ auth.user?.name || 'learner' }} ({{ auth.user?.role || 'student' }})</p>
-    <p v-if="loading" class="muted">Loading stats…</p>
+    <h1>Dasbor</h1>
+    <p class="muted">Selamat datang, {{ auth.user?.name || 'pelajar' }}</p>
+    <p v-if="loading" class="muted">Memuat statistik…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else class="cards-grid">
       <div v-for="(value, key) in scalarStats" :key="key" class="card stat-card">
@@ -11,11 +11,11 @@
       </div>
     </div>
     <div v-if="courseList.length" class="section">
-      <h2>My courses</h2>
+      <h2>Mapel Saya</h2>
       <div class="cards-grid">
         <div v-for="c in courseList" :key="c.id" class="card">
           <h3>{{ c.title }}</h3>
-          <RouterLink :to="`/courses/${c.slug || c.id}`">Open course</RouterLink>
+          <RouterLink :to="`/courses/${c.slug || c.id}`">Buka mapel</RouterLink>
         </div>
       </div>
     </div>
@@ -41,25 +41,25 @@
       </div>
     </div>
     <div v-if="liveClasses.length" class="section">
-      <h2>Upcoming live classes</h2>
+      <h2>Kelas live mendatang</h2>
       <div class="cards-grid">
         <div v-for="lc in liveClasses" :key="lc.id" class="card">
-          <span :class="['badge', lc.status === 'live' ? 'badge-success' : 'badge-draft']">{{ lc.status === 'live' ? 'Live now' : 'Scheduled' }}</span>
+          <span :class="['badge', lc.status === 'live' ? 'badge-success' : 'badge-draft']">{{ lc.status === 'live' ? 'Sedang live' : 'Terjadwal' }}</span>
           <h3>{{ lc.title }}</h3>
           <p class="muted">{{ lc.course_title || '' }}{{ lc.batch_title ? ` · ${lc.batch_title}` : '' }}</p>
           <p>{{ formatLiveDate(lc.start_time) }} · {{ lc.duration_minutes ?? 60 }} min</p>
-          <RouterLink to="/live-classes">View all live classes</RouterLink>
+          <RouterLink to="/live-classes">Lihat semua kelas live</RouterLink>
         </div>
       </div>
     </div>
-    <p v-if="!loading && !Object.keys(stats).length && !error" class="muted">No stats available yet.</p>
+    <p v-if="!loading && !Object.keys(stats).length && !error" class="muted">Belum ada statistik.</p>
     <div class="dashboard-links">
       <RouterLink v-if="auth.isInstructor" to="/school" class="btn btn-primary">Sekolah</RouterLink>
-      <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Create a course</RouterLink>
+      <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Buat mapel</RouterLink>
       <RouterLink to="/school/graduate-profile" class="btn btn-ghost">Profil Lulusan</RouterLink>
-      <RouterLink to="/courses" class="btn btn-primary">Browse courses</RouterLink>
-      <RouterLink to="/profile" class="btn btn-ghost">My profile</RouterLink>
-      <RouterLink to="/batches" class="btn btn-ghost">Batches</RouterLink>
+      <RouterLink to="/courses" class="btn btn-primary">Jelajahi mapel</RouterLink>
+      <RouterLink to="/profile" class="btn btn-ghost">Profil saya</RouterLink>
+      <RouterLink to="/batches" class="btn btn-ghost">Rombel</RouterLink>
     </div>
   </div>
 </template>
@@ -114,7 +114,7 @@ onMounted(async () => {
     const data = await api.get<Record<string, string | number>>(endpoint)
     stats.value = data && typeof data === 'object' ? data : {}
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load stats'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat statistik'
   }
   try {
     const mine = await api.get<LiveClass[]>('/api/my-live-classes')

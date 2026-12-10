@@ -5,7 +5,7 @@
         <h1>Mata Pelajaran</h1>
         <p class="muted">Mata pelajaran SMP (Kurikulum Merdeka). Hanya admin yang dapat mengelola.</p>
       </div>
-      <RouterLink to="/school" class="btn btn-ghost">Dashboard Sekolah</RouterLink>
+      <RouterLink to="/school" class="btn btn-ghost">Dasbor Sekolah</RouterLink>
     </div>
 
     <p v-if="loading" class="muted">Loading…</p>
@@ -36,7 +36,7 @@
             <option :value="9">9</option>
           </select>
         </label>
-        <label>Materi course LMS (opsional)
+        <label>Materi mapel LMS (opsional)
           <select v-model="form.course_id" class="input">
             <option value="">— Tidak ditautkan —</option>
             <option v-for="c in courses" :key="c.id" :value="String(c.id)">{{ c.title }}</option>

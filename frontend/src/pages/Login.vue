@@ -1,13 +1,13 @@
 <template>
   <div class="container section narrow">
-    <h1>Login</h1>
+    <h1>Masuk</h1>
     <form class="form" @submit.prevent="onLogin">
       <label>Email <input v-model="email" type="email" class="input" required /></label>
-      <label>Password <input v-model="password" type="password" class="input" required /></label>
+      <label>Kata sandi <input v-model="password" type="password" class="input" required /></label>
       <p v-if="error" class="error">{{ error }}</p>
-      <button class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'Logging in…' : 'Login' }}</button>
+      <button class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'Masuk…' : 'Masuk' }}</button>
     </form>
-    <p>Don't have an account? <RouterLink to="/register">Register</RouterLink></p>
+    <p>Belum punya akun? <RouterLink to="/register">Daftar</RouterLink></p>
   </div>
 </template>
 
@@ -31,7 +31,7 @@ async function onLogin() {
     await auth.login(email.value, password.value)
     router.push(String(route.query.redirect || '/dashboard'))
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Login failed'
+    error.value = e instanceof Error ? e.message : 'Gagal masuk'
   } finally {
     busy.value = false
   }

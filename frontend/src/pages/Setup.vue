@@ -1,24 +1,24 @@
 <template>
   <div class="container section">
-    <h1>Setup</h1>
-    <p class="muted">Check that the LMS stack is up and running, and how to get it running.</p>
+    <h1>Pengaturan Awal</h1>
+    <p class="muted">Periksa bahwa sistem ATIGA LMS berjalan, dan cara menjalankannya.</p>
 
     <div class="card">
-      <h3>Backend status</h3>
-      <p v-if="checking" class="muted">Checking…</p>
+      <h3>Status backend</h3>
+      <p v-if="checking" class="muted">Memeriksa…</p>
       <p v-else-if="health">
         API: <strong>{{ health.status }}</strong> ·
         Database: <strong>{{ health.db }}</strong>
       </p>
       <p v-else-if="healthError" class="error">{{ healthError }}</p>
-      <button class="btn btn-ghost" @click="checkHealth">Recheck</button>
+      <button class="btn btn-ghost" @click="checkHealth">Periksa lagi</button>
       <p v-if="health && health.db === 'unavailable'" class="error">
         MariaDB is not reachable. Start it natively (see below) and run the migration + seed.
       </p>
     </div>
 
     <div class="card">
-      <h3>Run it locally (native install)</h3>
+      <h3>Jalankan secara lokal (instalasi native)</h3>
       <ol>
         <li>Install MariaDB natively: <code>sudo apt install mariadb-server mariadb-client</code> (Ubuntu/Debian) or <code>brew install mariadb</code> (macOS), then <code>CREATE DATABASE lms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</code></li>
         <li><code>cp .env.example .env</code> and set your DB password + JWT_SECRET.</li>
@@ -29,14 +29,14 @@
     </div>
 
     <div class="card">
-      <h3>Seed accounts (password for all: password123)</h3>
+      <h3>Akun contoh (kata sandi semuanya: password123)</h3>
       <ul>
         <li>Admin — admin@lms.local</li>
         <li>Instructor — instructor@lms.local</li>
         <li>Student — student1@lms.local</li>
         <li>Student — student2@lms.local</li>
       </ul>
-      <RouterLink to="/login" class="btn btn-primary">Go to login</RouterLink>
+      <RouterLink to="/login" class="btn btn-primary">Ke halaman masuk</RouterLink>
     </div>
   </div>
 </template>

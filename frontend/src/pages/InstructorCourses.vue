@@ -2,25 +2,25 @@
   <div class="container section">
     <div class="detail-head">
       <div>
-        <h1>My Courses</h1>
-        <p class="muted">Courses you teach, in any status — including drafts.</p>
+        <h1>Mapel Saya</h1>
+        <p class="muted">Mapel yang Anda ajar, semua status — termasuk draf.</p>
       </div>
-      <RouterLink v-if="canTeach" to="/instructor/courses/new" class="btn btn-primary">Create a course</RouterLink>
+      <RouterLink v-if="canTeach" to="/instructor/courses/new" class="btn btn-primary">Buat mapel</RouterLink>
     </div>
 
-    <p v-if="loading" class="muted">Loading your courses…</p>
+    <p v-if="loading" class="muted">Memuat mapel Anda…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="!canTeach" class="card">
-      <p>You need an instructor account to manage courses.</p>
-      <RouterLink to="/courses" class="btn btn-primary">Browse courses</RouterLink>
+      <p>Anda memerlukan akun guru untuk mengelola mapel.</p>
+      <RouterLink to="/courses" class="btn btn-primary">Jelajahi mapel</RouterLink>
     </div>
     <template v-else>
       <div class="filters">
         <select v-model="statusFilter" class="input" @change="load">
-          <option value="">All statuses</option>
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-          <option value="archived">Archived</option>
+          <option value="">Semua status</option>
+          <option value="draft">Draf</option>
+          <option value="published">Terbit</option>
+          <option value="archived">Diarsipkan</option>
         </select>
       </div>
       <p v-if="success" class="success">{{ success }}</p>
@@ -30,7 +30,7 @@
           <span :class="['badge', statusBadge(c.status)]">{{ c.status || 'draft' }}</span>
           <h3>{{ c.title }}</h3>
           <p class="muted">{{ c.short_introduction || '' }}</p>
-          <p class="course-card-meta">{{ c.chapter_count ?? 0 }} chapters · {{ c.lesson_count ?? 0 }} lessons</p>
+          <p class="course-card-meta">{{ c.chapter_count ?? 0 }} bab · {{ c.lesson_count ?? 0 }} pelajaran</p>
           <div class="row-actions">
             <RouterLink :to="`/instructor/courses/${c.id}/edit`" class="btn btn-primary btn-sm">Edit</RouterLink>
             <RouterLink :to="`/courses/${c.slug || c.id}`" class="btn btn-ghost btn-sm">Preview</RouterLink>
@@ -39,13 +39,13 @@
               class="btn btn-ghost btn-sm"
               :disabled="acting === String(c.id)"
               @click="setStatus(c, 'unpublish')"
-            >Unpublish</button>
+            >Batal terbit</button>
             <button
               v-else
               class="btn btn-ghost btn-sm"
               :disabled="acting === String(c.id)"
               @click="setStatus(c, 'publish')"
-            >Publish</button>
+            >Terbitkan</button>
             <button
               v-if="canDelete(c)"
               class="btn btn-ghost btn-sm"
@@ -55,7 +55,7 @@
           </div>
         </div>
       </div>
-      <p v-else class="muted">No courses yet. Create your first course to get started.</p>
+      <p v-else class="muted">Belum ada mapel. Buat mapel pertama Anda.</p>
     </template>
   </div>
 </template>
@@ -102,7 +102,7 @@ async function load() {
     if (!auth.isInstructor) return
     courses.value = await api.get<Course[]>('/api/courses/mine')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load your courses'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mapel Anda'
   } finally {
     loading.value = false
   }
@@ -116,25 +116,25 @@ async function setStatus(c: Course, action: 'publish' | 'unpublish') {
     const updated = await api.post<Course>(`/api/courses/${c.id}/${action}`, {})
     const i = courses.value.findIndex((x) => String(x.id) === String(c.id))
     if (i >= 0) courses.value[i] = { ...courses.value[i], ...updated }
-    success.value = action === 'publish' ? `"${c.title}" is now published.` : `"${c.title}" is now a draft.`
+    success.value = action === 'publish' ? `"Mapel ${c.title}" sudah terbit.` : `"Mapel ${c.title}" menjadi draf.`
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Failed to change status'
+    actionError.value = e instanceof Error ? e.message : 'Gagal mengubah status'
   } finally {
     acting.value = ''
   }
 }
 
 async function removeCourse(c: Course) {
-  if (!window.confirm(`Delete "${c.title}"? This cannot be undone.`)) return
+  if (!window.confirm(`Hapus mapel "${c.title}"? Tindakan ini tidak bisa dibatalkan.`)) return
   acting.value = String(c.id)
   actionError.value = ''
   success.value = ''
   try {
     await api.del(`/api/courses/${c.id}`)
     courses.value = courses.value.filter((x) => String(x.id) !== String(c.id))
-    success.value = `"${c.title}" was deleted.`
+    success.value = `"Mapel ${c.title}" dihapus.`
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Failed to delete the course'
+    actionError.value = e instanceof Error ? e.message : 'Gagal menghapus mapel'
   } finally {
     acting.value = ''
   }

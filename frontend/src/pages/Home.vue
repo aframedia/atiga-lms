@@ -1,30 +1,30 @@
 <template>
   <section class="hero">
     <div class="container">
-      <h1>Learn anything, at your own pace.</h1>
-      <p>Browse courses, join batches, complete lessons and earn certificates.</p>
+      <h1>Belajar apa saja, sesuai kecepatanmu.</h1>
+      <p>Jelajahi mata pelajaran, gabung rombel, selesaikan pelajaran, dan raih sertifikat.</p>
       <div class="hero-actions">
-        <RouterLink to="/courses" class="btn btn-primary">Browse courses</RouterLink>
-        <RouterLink to="/batches" class="btn btn-ghost">View batches</RouterLink>
+        <RouterLink to="/courses" class="btn btn-primary">Jelajahi mapel</RouterLink>
+        <RouterLink to="/batches" class="btn btn-ghost">Lihat rombel</RouterLink>
       </div>
     </div>
   </section>
 
   <section class="container section">
-    <h2>Featured courses</h2>
-    <p v-if="loading" class="muted">Loading courses…</p>
+    <h2>Mapel unggulan</h2>
+    <p v-if="loading" class="muted">Memuat mapel…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else class="cards-grid">
       <CourseCard v-for="c in featured" :key="c.id" :course="c" />
     </div>
-    <p v-if="!loading && !featured.length && !error" class="muted">No courses yet.</p>
+    <p v-if="!loading && !featured.length && !error" class="muted">Belum ada mapel.</p>
   </section>
 
   <section class="container section">
-    <h2>Categories</h2>
+    <h2>Kategori</h2>
     <div class="chip-row">
       <RouterLink v-for="cat in categories" :key="cat.id" :to="`/courses?category=${cat.id}`" class="chip">{{ cat.name }}</RouterLink>
-      <span v-if="!categories.length" class="muted">Categories will appear here.</span>
+      <span v-if="!categories.length" class="muted">Kategori akan muncul di sini.</span>
     </div>
   </section>
 </template>
@@ -47,7 +47,7 @@ onMounted(async () => {
   try {
     await store.fetchCourses()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load courses'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mapel'
   } finally {
     loading.value = false
   }

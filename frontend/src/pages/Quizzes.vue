@@ -1,22 +1,22 @@
 <template>
   <div class="container section">
-    <h1>Quizzes</h1>
-    <p class="muted">Test yourself — quizzes from published courses.</p>
-    <p v-if="loading" class="muted">Loading quizzes…</p>
+    <h1>Kuis</h1>
+    <p class="muted">Uji dirimu — kuis dari mapel yang sudah terbit.</p>
+    <p v-if="loading" class="muted">Memuat kuis…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="quizzes.length" class="cards-grid">
       <div v-for="q in quizzes" :key="q.id" class="card">
         <h3>{{ q.title }}</h3>
         <p>{{ q.description || '' }}</p>
-        <p class="muted" v-if="q.course_title">Course: {{ q.course_title }}</p>
+        <p class="muted" v-if="q.course_title">Mapel: {{ q.course_title }}</p>
         <p class="muted">
-          <span v-if="q.question_count !== undefined">{{ q.question_count }} question(s)</span>
-          <span v-if="q.passing_score !== undefined"> · Pass: {{ q.passing_score }}%</span>
+          <span v-if="q.question_count !== undefined">{{ q.question_count }} soal</span>
+          <span v-if="q.passing_score !== undefined"> · Lulus: {{ q.passing_score }}%</span>
         </p>
-        <RouterLink :to="`/quizzes/${q.id}`" class="btn btn-primary">Take quiz</RouterLink>
+        <RouterLink :to="`/quizzes/${q.id}`" class="btn btn-primary">Kerjakan kuis</RouterLink>
       </div>
     </div>
-    <p v-else class="muted">No quizzes available yet.</p>
+    <p v-else class="muted">Belum ada kuis.</p>
   </div>
 </template>
 

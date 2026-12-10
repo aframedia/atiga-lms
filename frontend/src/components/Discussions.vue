@@ -1,63 +1,63 @@
 <template>
   <div class="card">
-    <h3>Discussion</h3>
-    <p v-if="loading" class="muted">Loading discussion…</p>
+    <h3>Diskusi</h3>
+    <p v-if="loading" class="muted">Memuat diskusi…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else>
       <div v-if="comments.length">
         <div v-for="c in comments" :key="c.id" class="review">
-          <strong>{{ c.user_name || 'Learner' }}</strong>
+          <strong>{{ c.user_name || 'Pelajar' }}</strong>
           <span class="muted"> · {{ c.user_role || '' }} · {{ formatTime(c.created_at) }}</span>
           <template v-if="editingId === c.id">
             <textarea v-model="editDraft" class="input" rows="3"></textarea>
             <div class="row-actions">
-              <button class="btn btn-primary" @click="saveEdit(c)">Save</button>
-              <button class="btn btn-ghost" @click="cancelEdit">Cancel</button>
+              <button class="btn btn-primary" @click="saveEdit(c)">Simpan</button>
+              <button class="btn btn-ghost" @click="cancelEdit">Batal</button>
             </div>
           </template>
           <p v-else>{{ c.content }}</p>
           <div v-if="!editingId" class="row-actions">
-            <button class="btn btn-ghost" v-if="auth.isLoggedIn" @click="startReply(c)">Reply</button>
-            <button class="btn btn-ghost" v-if="canEdit(c)" @click="startEdit(c)">Edit</button>
-            <button class="btn btn-ghost" v-if="canDelete(c)" @click="removeComment(c)">Delete</button>
+            <button class="btn btn-ghost" v-if="auth.isLoggedIn" @click="startReply(c)">Balas</button>
+            <button class="btn btn-ghost" v-if="canEdit(c)" @click="startEdit(c)">Ubah</button>
+            <button class="btn btn-ghost" v-if="canDelete(c)" @click="removeComment(c)">Hapus</button>
           </div>
           <div v-if="c.replies && c.replies.length" class="replies">
             <div v-for="r in c.replies" :key="r.id" class="review">
-              <strong>{{ r.user_name || 'Learner' }}</strong>
+              <strong>{{ r.user_name || 'Pelajar' }}</strong>
               <span class="muted"> · {{ r.user_role || '' }} · {{ formatTime(r.created_at) }}</span>
               <template v-if="editingId === r.id">
                 <textarea v-model="editDraft" class="input" rows="3"></textarea>
                 <div class="row-actions">
-                  <button class="btn btn-primary" @click="saveEdit(r)">Save</button>
-                  <button class="btn btn-ghost" @click="cancelEdit">Cancel</button>
+                  <button class="btn btn-primary" @click="saveEdit(r)">Simpan</button>
+                  <button class="btn btn-ghost" @click="cancelEdit">Batal</button>
                 </div>
               </template>
               <p v-else>{{ r.content }}</p>
               <div v-if="!editingId" class="row-actions">
-                <button class="btn btn-ghost" v-if="canEdit(r)" @click="startEdit(r)">Edit</button>
-                <button class="btn btn-ghost" v-if="canDelete(r)" @click="removeComment(r)">Delete</button>
+                <button class="btn btn-ghost" v-if="canEdit(r)" @click="startEdit(r)">Ubah</button>
+                <button class="btn btn-ghost" v-if="canDelete(r)" @click="removeComment(r)">Hapus</button>
               </div>
             </div>
           </div>
           <div v-if="replyingTo === c.id" class="form">
-            <textarea v-model="replyDraft" class="input" rows="2" placeholder="Write a reply…"></textarea>
+            <textarea v-model="replyDraft" class="input" rows="2" placeholder="Tulis balasan…"></textarea>
             <div class="row-actions">
-              <button class="btn btn-primary" @click="postReply(c)">Post reply</button>
-              <button class="btn btn-ghost" @click="replyingTo = null">Cancel</button>
+              <button class="btn btn-primary" @click="postReply(c)">Kirim balasan</button>
+              <button class="btn btn-ghost" @click="replyingTo = null">Batal</button>
             </div>
           </div>
         </div>
       </div>
-      <p v-else class="muted">No comments yet — start the discussion.</p>
+      <p v-else class="muted">Belum ada komentar — mulai diskusi.</p>
     </div>
     <form v-if="auth.isLoggedIn" class="form" @submit.prevent="addComment">
-      <label>Your comment
-        <textarea v-model="draft" class="input" rows="3" required placeholder="Ask a question or share a note about this lesson…"></textarea>
+      <label>Komentar Anda
+        <textarea v-model="draft" class="input" rows="3" required placeholder="Ajukan pertanyaan atau bagikan catatan tentang pelajaran ini…"></textarea>
       </label>
       <p v-if="formError" class="error">{{ formError }}</p>
-      <button class="btn btn-primary" type="submit" :disabled="posting">{{ posting ? 'Posting…' : 'Post comment' }}</button>
+      <button class="btn btn-primary" type="submit" :disabled="posting">{{ posting ? 'Mengirim…' : 'Kirim komentar' }}</button>
     </form>
-    <p v-else class="muted">Log in to join the discussion.</p>
+    <p v-else class="muted">Masuk untuk ikut diskusi.</p>
   </div>
 </template>
 
@@ -98,7 +98,7 @@ async function load() {
   try {
     comments.value = await api.get<Discussion[]>(`/api/lessons/${props.lessonId}/discussions`)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load discussion'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat diskusi'
   } finally {
     loading.value = false
   }
@@ -114,7 +114,7 @@ async function addComment() {
     comments.value = [...comments.value, created]
     draft.value = ''
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Failed to post comment'
+    formError.value = e instanceof Error ? e.message : 'Gagal mengirim komentar'
   } finally {
     posting.value = false
   }
@@ -136,7 +136,7 @@ async function postReply(parent: Discussion) {
     replyingTo.value = null
     replyDraft.value = ''
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Failed to post reply'
+    formError.value = e instanceof Error ? e.message : 'Gagal mengirim balasan'
   }
 }
 
@@ -164,12 +164,12 @@ async function saveEdit(c: Discussion) {
     apply(comments.value)
     cancelEdit()
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Failed to edit comment'
+    formError.value = e instanceof Error ? e.message : 'Gagal mengubah komentar'
   }
 }
 
 async function removeComment(c: Discussion) {
-  if (!confirm('Delete this comment? Replies to it will be deleted too.')) return
+  if (!confirm('Hapus komentar ini? Balasannya juga akan dihapus.')) return
   try {
     await api.del(`/api/discussions/${c.id}`)
     comments.value = comments.value.filter((item) => String(item.id) !== String(c.id))
@@ -177,7 +177,7 @@ async function removeComment(c: Discussion) {
       if (item.replies) item.replies = item.replies.filter((r) => String(r.id) !== String(c.id))
     }
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Failed to delete comment'
+    formError.value = e instanceof Error ? e.message : 'Gagal menghapus komentar'
   }
 }
 

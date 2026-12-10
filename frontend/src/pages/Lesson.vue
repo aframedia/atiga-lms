@@ -1,15 +1,15 @@
 <template>
   <div class="container section">
-    <p v-if="loading" class="muted">Loading lesson…</p>
+    <p v-if="loading" class="muted">Memuat pelajaran…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="lesson">
-      <RouterLink :to="`/courses/${slug}`" class="muted">&larr; Back to course</RouterLink>
+      <RouterLink :to="`/courses/${slug}`" class="muted">&larr; Kembali ke mapel</RouterLink>
       <h1>{{ lesson.title }}</h1>
       <ProgressBar :percent="progressPercent" />
       <div v-if="lesson.video_url" class="video">
-        <a :href="lesson.video_url" target="_blank" rel="noopener">Watch video</a>
+        <a :href="lesson.video_url" target="_blank" rel="noopener">Tonton video</a>
       </div>
-      <div class="lesson-content">{{ lesson.content || 'No content for this lesson yet.' }}</div>
+      <div class="lesson-content">{{ lesson.content || 'Belum ada konten untuk pelajaran ini.' }}</div>
       <div class="ai-box">
         <div class="ai-box-header">
           <h3>Ringkasan AI</h3>
@@ -77,9 +77,9 @@
       </div>
       <div class="lesson-actions">
         <button class="btn btn-primary" :disabled="completing || isCompleted" @click="markComplete">
-          {{ isCompleted ? 'Completed ✓' : completing ? 'Saving…' : 'Mark Complete' }}
+          {{ isCompleted ? 'Selesai ✓' : completing ? 'Menyimpan…' : 'Tandai Selesai' }}
         </button>
-        <RouterLink v-if="nextLesson" :to="`/courses/${slug}/lessons/${nextLesson.id}`" class="btn btn-ghost">Next lesson &rarr;</RouterLink>
+        <RouterLink v-if="nextLesson" :to="`/courses/${slug}/lessons/${nextLesson.id}`" class="btn btn-ghost">Pelajaran berikutnya &rarr;</RouterLink>
       </div>
       <p v-if="message" class="success">{{ message }}</p>
       <div class="section">

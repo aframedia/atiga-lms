@@ -5,7 +5,7 @@
         <h1>Kelas (Rombel)</h1>
         <p class="muted">Daftar rombel per tahun ajaran. Admin dapat menambah kelas baru.</p>
       </div>
-      <RouterLink to="/school" class="btn btn-ghost">Dashboard Sekolah</RouterLink>
+      <RouterLink to="/school" class="btn btn-ghost">Dasbor Sekolah</RouterLink>
     </div>
 
     <p v-if="loading" class="muted">Loading…</p>

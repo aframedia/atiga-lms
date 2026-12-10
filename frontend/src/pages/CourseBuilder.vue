@@ -1,16 +1,16 @@
 <template>
   <div class="container section">
-    <RouterLink to="/instructor/courses" class="btn btn-ghost btn-sm">← Back to My Courses</RouterLink>
-    <h1>{{ isNew ? 'Create a course' : `Edit course: ${course?.title || ''}` }}</h1>
+    <RouterLink to="/instructor/courses" class="btn btn-ghost btn-sm">← Kembali ke Mapel Saya</RouterLink>
+    <h1>{{ isNew ? 'Buat mapel' : `Ubah mapel: ${course?.title || ''}` }}</h1>
 
     <p v-if="loading" class="muted">Loading…</p>
     <p v-else-if="error" class="error">{{ error }}</p>
     <div v-else-if="forbidden" class="card">
-      <p>You don't have permission to edit this course.</p>
-      <RouterLink to="/instructor/courses" class="btn btn-primary">Back to My Courses</RouterLink>
+      <p>Anda tidak memiliki izin untuk mengubah mapel ini.</p>
+      <RouterLink to="/instructor/courses" class="btn btn-primary">Kembali ke Mapel Saya</RouterLink>
     </div>
     <template v-else>
-      <p v-if="hasUnsavedEdits" class="error">You have unsaved chapter or lesson edits — save or cancel them before leaving.</p>
+      <p v-if="hasUnsavedEdits" class="error">Ada perubahan bab atau pelajaran yang belum disimpan — simpan atau batalkan sebelum pergi.</p>
       <p v-if="success" class="success">{{ success }}</p>
       <p v-if="formError" class="error">{{ formError }}</p>
 
@@ -24,41 +24,41 @@
       <div class="builder-grid">
         <!-- Details -->
         <section class="builder-section card">
-          <h2>Details</h2>
+          <h2>Detail</h2>
           <form class="form" @submit.prevent="saveDetails">
-            <label>Title *
+            <label>Judul *
               <input v-model="form.title" class="input" required />
             </label>
-            <label>Slug (optional — left blank it is generated from the title)
+            <label>Slug (opsional — kosongkan untuk dibuat dari judul)
               <input v-model="form.slug" class="input" placeholder="e.g. introduction-to-web" />
             </label>
-            <label>Short introduction
+            <label>Pengenalan singkat
               <input v-model="form.short_introduction" class="input" />
             </label>
-            <label>Description
+            <label>Deskripsi
               <textarea v-model="form.description" class="input" rows="4"></textarea>
             </label>
-            <label>Category
+            <label>Kategori
               <select v-model="form.category_id" class="input">
-                <option :value="null">No category</option>
+                <option :value="null">Tanpa kategori</option>
                 <option v-for="cat in categories" :key="cat.id" :value="Number(cat.id)">{{ cat.name }}</option>
               </select>
             </label>
-            <label>Image URL
+            <label>URL gambar
               <input v-model="form.image" class="input" placeholder="https://…" />
             </label>
-            <label>Video link
+            <label>Tautan video
               <input v-model="form.video_link" class="input" placeholder="https://…" />
             </label>
-            <label v-if="auth.isAdmin" class="check-label"><input v-model="form.featured" type="checkbox" /> Featured (admin only)</label>
-            <button class="btn btn-primary" type="submit" :disabled="saving">{{ isNew ? 'Create course' : 'Save details' }}</button>
+            <label v-if="auth.isAdmin" class="check-label"><input v-model="form.featured" type="checkbox" /> Unggulan (khusus admin)</label>
+            <button class="btn btn-primary" type="submit" :disabled="saving">{{ isNew ? 'Buat mapel' : 'Simpan detail' }}</button>
           </form>
         </section>
 
         <!-- Chapters & lessons -->
         <section v-if="!isNew" class="builder-section card">
-          <h2>Chapters &amp; lessons</h2>
-          <p v-if="!chapters.length" class="muted">No chapters yet. Add your first chapter below.</p>
+          <h2>Bab &amp; pelajaran</h2>
+          <p v-if="!chapters.length" class="muted">Belum ada bab. Tambah bab pertama di bawah.</p>
           <div v-for="(ch, ci) in chapters" :key="ch.id" class="outline-chapter">
             <div class="detail-head">
               <h4>{{ ci + 1 }}. {{ ch.title }}</h4>
@@ -72,10 +72,10 @@
             <p v-if="ch.description" class="muted">{{ ch.description }}</p>
 
             <div v-if="editingChapterId === String(ch.id)" class="inline-form">
-              <input v-model="chapterForm.title" class="input" placeholder="Chapter title" />
-              <input v-model="chapterForm.description" class="input" placeholder="Description (optional)" />
+              <input v-model="chapterForm.title" class="input" placeholder="Judul bab" />
+              <input v-model="chapterForm.description" class="input" placeholder="Deskripsi (opsional)" />
               <div class="row-actions">
-                <button class="btn btn-primary btn-sm" @click="saveChapter">Save chapter</button>
+                <button class="btn btn-primary btn-sm" @click="saveChapter">Simpan bab</button>
                 <button class="btn btn-ghost btn-sm" @click="cancelChapterEdit">Cancel</button>
               </div>
             </div>
@@ -92,19 +92,19 @@
                   </span>
                 </div>
                 <div v-if="editingLessonId === String(ls.id)" class="inline-form">
-                  <input v-model="lessonForm.title" class="input" placeholder="Lesson title" />
+                  <input v-model="lessonForm.title" class="input" placeholder="Judul pelajaran" />
                   <select v-model="lessonForm.type" class="input">
-                    <option value="text">Text</option>
+                    <option value="text">Teks</option>
                     <option value="video">Video</option>
-                    <option value="quiz">Quiz</option>
-                    <option value="assignment">Assignment</option>
+                    <option value="quiz">Kuis</option>
+                    <option value="assignment">Tugas</option>
                   </select>
                   <textarea v-model="lessonForm.content" class="input" rows="3" placeholder="Content"></textarea>
-                  <input v-model="lessonForm.video_url" class="input" placeholder="Video URL (for video lessons)" />
-                  <input v-model.number="lessonForm.duration_minutes" type="number" min="0" class="input" placeholder="Duration (minutes)" />
-                  <label class="check-label"><input v-model="lessonForm.is_preview" type="checkbox" /> Free preview</label>
+                  <input v-model="lessonForm.video_url" class="input" placeholder="URL video (untuk pelajaran video)" />
+                  <input v-model.number="lessonForm.duration_minutes" type="number" min="0" class="input" placeholder="Durasi (menit)" />
+                  <label class="check-label"><input v-model="lessonForm.is_preview" type="checkbox" /> Pratinjau gratis</label>
                   <div class="row-actions">
-                    <button class="btn btn-primary btn-sm" @click="saveLesson">Save lesson</button>
+                    <button class="btn btn-primary btn-sm" @click="saveLesson">Simpan pelajaran</button>
                     <button class="btn btn-ghost btn-sm" @click="cancelLessonEdit">Cancel</button>
                   </div>
                 </div>
@@ -112,29 +112,29 @@
             </ul>
 
             <div v-if="newLessonChapterId === String(ch.id)" class="inline-form">
-              <input v-model="lessonForm.title" class="input" placeholder="Lesson title" />
+              <input v-model="lessonForm.title" class="input" placeholder="Judul pelajaran" />
               <select v-model="lessonForm.type" class="input">
-                <option value="text">Text</option>
+                <option value="text">Teks</option>
                 <option value="video">Video</option>
-                <option value="quiz">Quiz</option>
-                <option value="assignment">Assignment</option>
+                <option value="quiz">Kuis</option>
+                <option value="assignment">Tugas</option>
               </select>
               <textarea v-model="lessonForm.content" class="input" rows="3" placeholder="Content"></textarea>
-              <input v-model="lessonForm.video_url" class="input" placeholder="Video URL (for video lessons)" />
-              <input v-model.number="lessonForm.duration_minutes" type="number" min="0" class="input" placeholder="Duration (minutes)" />
-              <label class="check-label"><input v-model="lessonForm.is_preview" type="checkbox" /> Free preview</label>
+              <input v-model="lessonForm.video_url" class="input" placeholder="URL video (untuk pelajaran video)" />
+              <input v-model.number="lessonForm.duration_minutes" type="number" min="0" class="input" placeholder="Durasi (menit)" />
+              <label class="check-label"><input v-model="lessonForm.is_preview" type="checkbox" /> Pratinjau gratis</label>
               <div class="row-actions">
-                <button class="btn btn-primary btn-sm" @click="saveLesson">Add lesson</button>
+                <button class="btn btn-primary btn-sm" @click="saveLesson">Tambah pelajaran</button>
                 <button class="btn btn-ghost btn-sm" @click="cancelLessonEdit">Cancel</button>
               </div>
             </div>
-            <button v-else class="btn btn-ghost btn-sm" @click="startNewLesson(ch)">+ Add lesson</button>
+            <button v-else class="btn btn-ghost btn-sm" @click="startNewLesson(ch)">+ Tambah pelajaran</button>
           </div>
 
           <div class="inline-form">
-            <input v-model="newChapterTitle" class="input" placeholder="New chapter title" />
-            <input v-model="newChapterDescription" class="input" placeholder="Description (optional)" />
-            <button class="btn btn-primary btn-sm" :disabled="!newChapterTitle.trim()" @click="addChapter">+ Add chapter</button>
+            <input v-model="newChapterTitle" class="input" placeholder="Judul bab baru" />
+            <input v-model="newChapterDescription" class="input" placeholder="Deskripsi (opsional)" />
+            <button class="btn btn-primary btn-sm" :disabled="!newChapterTitle.trim()" @click="addChapter">+ Tambah bab</button>
           </div>
         </section>
       </div>
@@ -248,7 +248,7 @@ async function load() {
     }
     applyCourse(c)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load the course'
+    error.value = e instanceof Error ? e.message : 'Gagal memuat mapel'
   } finally {
     loading.value = false
   }
@@ -278,7 +278,7 @@ async function saveDetails() {
   try {
     if (isNew.value) {
       const created = await api.post<Course>('/api/courses', detailsPayload())
-      success.value = 'Course created. Now add chapters and lessons.'
+      success.value = 'Mapel dibuat. Sekarang tambah bab dan pelajaran.'
       router.replace(`/instructor/courses/${created.id}/edit`)
       applyCourse(created)
     } else {
