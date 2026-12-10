@@ -10,6 +10,16 @@ const router = new Hono<{ Variables: { user: AuthUser } }>();
 // Helpers
 // ---------------------------------------------------------------------------
 
+// DATE columns must be read back as 'YYYY-MM-DD' strings. mysql2 returns them
+// as JS Dates at local midnight, and JSON serialises that to a UTC ISO string
+// — which shifts the calendar day for viewers in another timezone (a stored
+// 2026-07-01 came back as 2026-06-30T17:00:00.000Z and displayed a day early).
+// DATE_FORMAT keeps the stored calendar date exactly, with no timezone involved.
+const YEAR_COLS =
+  "id, name, DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date, DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date, is_active, created_at, updated_at";
+const SEMESTER_COLS =
+  "id, academic_year_id, name, DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date, DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date, is_active, created_at, updated_at";
+
 async function getUser(id: string) {
   return queryOne<any>("SELECT id, name, email, role FROM users WHERE id = ?", [id]);
 }
@@ -24,7 +34,7 @@ async function requireTeacher(id: string) {
 }
 
 async function getYear(id: string) {
-  const year = await queryOne<any>("SELECT * FROM school_academic_year WHERE id = ?", [id]);
+  const year = await queryOne<any>("SELECT " + YEAR_COLS + " FROM school_academic_year WHERE id = ?", [id]);
   if (!year) throw new AppError(404, "Academic year not found");
   return year;
 }
@@ -126,17 +136,17 @@ const yearSchema = z.object({
 
 router.get("/school/years", authRequired, async (c) => {
   return c.json(await query<any>(
-    "SELECT * FROM school_academic_year ORDER BY is_active DESC, name DESC",
+    "SELECT " + YEAR_COLS + " FROM school_academic_year ORDER BY is_active DESC, name DESC",
   ));
 });
 
 router.get("/school/years/active", authRequired, async (c) => {
   const year = await queryOne<any>(
-    "SELECT * FROM school_academic_year WHERE is_active = 1 ORDER BY name DESC LIMIT 1",
+    "SELECT " + YEAR_COLS + " FROM school_academic_year WHERE is_active = 1 ORDER BY name DESC LIMIT 1",
   );
   if (!year) return c.json(null);
   const semester = await queryOne<any>(
-    "SELECT * FROM school_semester WHERE academic_year_id = ? AND is_active = 1 ORDER BY name DESC LIMIT 1",
+    "SELECT " + SEMESTER_COLS + " FROM school_semester WHERE academic_year_id = ? AND is_active = 1 ORDER BY name DESC LIMIT 1",
     [year.id],
   );
   return c.json({ ...year, active_semester: semester ?? null });
@@ -160,7 +170,7 @@ router.post("/school/years", authRequired, requireRole("admin"), async (c) => {
   if (d.is_active) {
     await query("UPDATE school_academic_year SET is_active = 0 WHERE id != ?", [id]);
   }
-  return c.json(await queryOne<any>("SELECT * FROM school_academic_year WHERE id = ?", [id]), 201);
+  return c.json(await queryOne<any>("SELECT " + YEAR_COLS + " FROM school_academic_year WHERE id = ?", [id]), 201);
 });
 
 router.patch("/school/years/:id", authRequired, requireRole("admin"), async (c) => {
@@ -186,7 +196,7 @@ router.patch("/school/years/:id", authRequired, requireRole("admin"), async (c) 
   if (d.is_active) {
     await query("UPDATE school_academic_year SET is_active = 0 WHERE id != ?", [id]);
   }
-  return c.json(await queryOne<any>("SELECT * FROM school_academic_year WHERE id = ?", [id]));
+  return c.json(await queryOne<any>("SELECT " + YEAR_COLS + " FROM school_academic_year WHERE id = ?", [id]));
 });
 
 // ---------------------------------------------------------------------------
@@ -204,7 +214,7 @@ router.get("/school/years/:yearId/semesters", authRequired, async (c) => {
   const yearId = c.req.param("yearId") ?? "";
   await getYear(yearId);
   return c.json(await query<any>(
-    "SELECT * FROM school_semester WHERE academic_year_id = ? ORDER BY is_active DESC, name ASC",
+    "SELECT " + SEMESTER_COLS + " FROM school_semester WHERE academic_year_id = ? ORDER BY is_active DESC, name ASC",
     [yearId],
   ));
 });
@@ -232,12 +242,12 @@ router.post("/school/years/:yearId/semesters", authRequired, requireRole("admin"
       [yearId, id],
     );
   }
-  return c.json(await queryOne<any>("SELECT * FROM school_semester WHERE id = ?", [id]), 201);
+  return c.json(await queryOne<any>("SELECT " + SEMESTER_COLS + " FROM school_semester WHERE id = ?", [id]), 201);
 });
 
 router.patch("/school/semesters/:id", authRequired, requireRole("admin"), async (c) => {
   const id = c.req.param("id") ?? "";
-  const sem = await queryOne<any>("SELECT * FROM school_semester WHERE id = ?", [id]);
+  const sem = await queryOne<any>("SELECT " + SEMESTER_COLS + " FROM school_semester WHERE id = ?", [id]);
   if (!sem) throw new AppError(404, "Semester not found");
   const body = await c.req.json().catch(() => ({}));
   const parsed = semesterSchema.partial().safeParse(body);
@@ -262,7 +272,7 @@ router.patch("/school/semesters/:id", authRequired, requireRole("admin"), async 
       [sem.academic_year_id, id],
     );
   }
-  return c.json(await queryOne<any>("SELECT * FROM school_semester WHERE id = ?", [id]));
+  return c.json(await queryOne<any>("SELECT " + SEMESTER_COLS + " FROM school_semester WHERE id = ?", [id]));
 });
 
 // ---------------------------------------------------------------------------
@@ -659,7 +669,7 @@ async function getDimension(id: string) {
 }
 
 async function getSemester(id: string) {
-  const sem = await queryOne<any>("SELECT * FROM school_semester WHERE id = ?", [id]);
+  const sem = await queryOne<any>("SELECT " + SEMESTER_COLS + " FROM school_semester WHERE id = ?", [id]);
   if (!sem) throw new AppError(404, "Semester not found");
   return sem;
 }
@@ -669,7 +679,7 @@ async function resolveSemester(c: any) {
   const q = c.req.query();
   if (q.semester_id) return getSemester(String(q.semester_id));
   const sem = await queryOne<any>(
-    "SELECT * FROM school_semester WHERE is_active = 1 ORDER BY start_date DESC, name DESC LIMIT 1",
+    "SELECT " + SEMESTER_COLS + " FROM school_semester WHERE is_active = 1 ORDER BY start_date DESC, name DESC LIMIT 1",
   );
   if (!sem) throw new AppError(400, "No active semester — an admin must activate one first");
   return sem;

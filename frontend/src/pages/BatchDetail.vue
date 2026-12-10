@@ -132,13 +132,16 @@ const canManage = computed(() => auth.isInstructor)
 const canEnroll = computed(() => auth.isLoggedIn && !enrolled.value && !auth.isInstructor)
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleString(undefined, {
+  // Jadwal kelas live adalah waktu WIB: tampilkan selalu dalam Asia/Jakarta,
+  // bukan zona waktu perangkat yang melihatnya.
+  return new Date(value).toLocaleString('id-ID', {
     weekday: 'short',
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Jakarta',
   })
 }
 

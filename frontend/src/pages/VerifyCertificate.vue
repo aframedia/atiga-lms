@@ -8,7 +8,7 @@
       <p><strong>{{ cert.user_name || 'Student' }}</strong> has successfully completed</p>
       <h2>{{ cert.course_title || 'Mapel' }}</h2>
       <p class="muted">Certificate ID: {{ cert.certificate_id }}</p>
-      <p class="muted">Issued: {{ cert.issued_at || '—' }}</p>
+      <p class="muted">Diterbitkan: {{ formatDateID(cert.issued_at) || '—' }}</p>
       <div class="row-actions">
         <a class="btn btn-primary" :href="`/api/certificates/${cert.certificate_id}/pdf`" target="_blank" rel="noopener">Download PDF</a>
       </div>
@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '../api/client'
+import { api, formatDateID } from '../api/client'
 
 interface VerifiedCertificate {
   valid?: boolean

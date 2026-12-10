@@ -8,7 +8,7 @@
         <h3>{{ b.name || b.title || 'Rombel' }}</h3>
         <p>{{ b.description || '' }}</p>
         <p class="muted" v-if="b.course_title">Mapel: {{ b.course_title }}</p>
-        <p class="muted" v-if="b.start_date">Mulai: {{ b.start_date }}</p>
+        <p class="muted" v-if="b.start_date">Mulai: {{ formatDateID(b.start_date) }}</p>
         <div class="row-actions">
           <RouterLink :to="`/batches/${b.id}`" class="btn btn-ghost btn-sm">Lihat jadwal</RouterLink>
           <button class="btn btn-primary btn-sm" :disabled="b.enrolled || enrollingId === b.id" @click="enroll(b)">
@@ -27,7 +27,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api, type Batch } from '../api/client'
+import { api, formatDateID, type Batch } from '../api/client'
 
 const auth = useAuthStore()
 const router = useRouter()

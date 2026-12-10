@@ -24,7 +24,7 @@
         <h2>Sertifikat</h2>
         <div v-if="certificate">
           <p class="success">Anda telah mendapatkan sertifikat untuk mapel ini.</p>
-          <p class="muted">{{ certificate.certificate_id }} · {{ certificate.issued_at || '' }}</p>
+          <p class="muted">{{ certificate.certificate_id }} · {{ formatDateID(certificate.issued_at) }}</p>
           <div class="row-actions">
             <a v-if="certificate.pdf_url" class="btn btn-primary" :href="certificate.pdf_url" target="_blank" rel="noopener">Download PDF</a>
             <RouterLink v-if="certificate.verify_url" class="btn btn-ghost" :to="certificate.verify_url">Verify</RouterLink>
@@ -79,7 +79,7 @@ import CourseOutline from '../components/CourseOutline.vue'
 import ProgressBar from '../components/ProgressBar.vue'
 import { useCourseStore } from '../stores/course'
 import { useAuthStore } from '../stores/auth'
-import { api, type Certificate, type Course, type Review } from '../api/client'
+import { api, formatDateID, type Certificate, type Course, type Review } from '../api/client'
 
 const route = useRoute()
 const router = useRouter()

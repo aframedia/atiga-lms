@@ -374,9 +374,21 @@ export interface GraduateProfileStudent {
 /** Format an ISO/DATETIME string as an Indonesian date, e.g. "1 Juli 2026". */
 export function formatDateID(value: string | null | undefined): string {
   if (!value) return ''
+  // A 'YYYY-MM-DD' value is a calendar date, not an instant: format its
+  // components directly so no timezone can shift the day (a stored 2026-07-01
+  // used to display as 30 Juni 2026 once it had passed through UTC).
+  const only = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim())
+  if (only) {
+    const d = new Date(Number(only[1]), Number(only[2]) - 1, Number(only[3]))
+    if (Number.isNaN(d.getTime())) return ''
+    return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+  }
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return ''
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+  // Always render in Asia/Jakarta: the API returns DATETIME values as UTC ISO
+  // strings (e.g. a stored 2026-07-01 00:00 becomes 2026-06-30T17:00:00.000Z),
+  // and formatting in the viewer's local timezone would shift the day back.
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(d)
 }
 
 export function unwrap<T>(json: unknown): T {
