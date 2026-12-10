@@ -22,6 +22,7 @@ import reviewsRoutes from "./routes/reviews";
 import programsRoutes from "./routes/programs";
 import categoriesRoutes from "./routes/categories";
 import statsRoutes from "./routes/stats";
+import aiRoutes from "./routes/ai";
 
 const app = new Hono();
 
@@ -81,6 +82,7 @@ app.route("/api", reviewsRoutes);
 app.route("/api", programsRoutes);
 app.route("/api", categoriesRoutes);
 app.route("/api", statsRoutes);
+app.route("/api", aiRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

@@ -95,6 +95,34 @@ export interface Quiz {
   questions?: QuizQuestion[]
 }
 
+export interface AiSummary {
+  lesson_id: number | string
+  summary: string
+  key_points: string[]
+  model?: string
+  generated_at?: string
+  cached?: boolean
+}
+
+export interface AiQuizOption {
+  option_text: string
+  is_correct: boolean
+}
+
+export interface AiQuizQuestion {
+  question_text: string
+  question_type: 'single' | 'true_false' | string
+  options: AiQuizOption[]
+}
+
+export interface AiQuizPreview {
+  lesson_id?: number | string
+  saved: boolean
+  count: number
+  questions: AiQuizQuestion[]
+  quiz?: Quiz
+}
+
 export interface Category {
   id: number | string
   name: string
