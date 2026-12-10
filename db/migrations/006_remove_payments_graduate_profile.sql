@@ -11,7 +11,7 @@
 -- --- 1. Payments removal ---------------------------------------------------
 DROP TABLE IF EXISTS lms_payment;
 DROP TABLE IF EXISTS lms_coupon;
-ALTER TABLE lms_course DROP COLUMN price, DROP COLUMN is_paid;
+ALTER TABLE lms_course DROP COLUMN IF EXISTS price, DROP COLUMN IF EXISTS is_paid;
 
 -- --- 2. Profil Lulusan ------------------------------------------------------
 CREATE TABLE IF NOT EXISTS school_graduate_profile_dimension (
