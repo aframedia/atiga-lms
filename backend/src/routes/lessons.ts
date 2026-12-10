@@ -52,7 +52,7 @@ router.post("/chapters/:chapterId/lessons", authRequired, requireRole("instructo
   const id = crypto.randomUUID();
   await query(
     "INSERT INTO course_lesson (id, chapter_id, course_id, title, slug, content, type, video_url, duration_minutes, idx, is_preview) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    [id, chapterId, course.id, d.title, slug, d.content ?? null, d.type, d.video_url ?? null, d.duration_minutes ?? null, d.idx, d.is_preview ? 1 : 0],
+    [id, chapterId, course.id, d.title, slug, d.content ?? null, d.type, d.video_url ?? null, d.duration_minutes ?? 0, d.idx, d.is_preview ? 1 : 0],
   );
   return c.json(await queryOne<any>("SELECT * FROM course_lesson WHERE id = ?", [id]), 201);
 });
@@ -72,6 +72,7 @@ router.patch("/lessons/:id", authRequired, requireRole("instructor", "admin"), a
     if (v === undefined) continue;
     if (k === "slug") { fields.push("slug = ?"); params.push(slugify(String(v))); }
     else if (k === "is_preview") { fields.push("is_preview = ?"); params.push(v ? 1 : 0); }
+    else if (k === "duration_minutes") { fields.push("duration_minutes = ?"); params.push(v ?? 0); }
     else { fields.push(`${k} = ?`); params.push(v); }
   }
   if (fields.length) await query(`UPDATE course_lesson SET ${fields.join(", ")} WHERE id = ?`, [...params, id]);

@@ -15,6 +15,8 @@ import Assignments from '../pages/Assignments.vue'
 import Quizzes from '../pages/Quizzes.vue'
 import Statistics from '../pages/Statistics.vue'
 import Setup from '../pages/Setup.vue'
+import InstructorCourses from '../pages/InstructorCourses.vue'
+import CourseBuilder from '../pages/CourseBuilder.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -34,13 +36,22 @@ const router = createRouter({
     { path: '/statistics', name: 'Statistics', component: Statistics, meta: { requiresAuth: true } },
     { path: '/setup', name: 'Setup', component: Setup },
     { path: '/dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
+    { path: '/instructor/courses', name: 'InstructorCourses', component: InstructorCourses, meta: { requiresAuth: true, requiresInstructor: true } },
+    { path: '/instructor/courses/new', name: 'CourseBuilderNew', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
+    { path: '/instructor/courses/:id/edit', name: 'CourseBuilderEdit', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresInstructor) {
+    if (auth.isLoggedIn && !auth.user) await auth.fetchMe()
+    if (!auth.isInstructor) {
+      return { path: '/dashboard' }
+    }
   }
   return true
 })

@@ -9,6 +9,7 @@
         <RouterLink to="/batches">Batches</RouterLink>
         <RouterLink to="/quizzes">Quizzes</RouterLink>
         <RouterLink to="/assignments">Assignments</RouterLink>
+        <RouterLink v-if="auth.isInstructor" to="/instructor/courses">My Courses</RouterLink>
         <RouterLink to="/statistics">Statistics</RouterLink>
         <RouterLink to="/setup">Setup</RouterLink>
         <RouterLink to="/dashboard">Dashboard</RouterLink>
@@ -28,11 +29,16 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+
+onMounted(() => {
+  if (auth.isLoggedIn && !auth.user) void auth.fetchMe()
+})
 
 function onLogout() {
   auth.logout()

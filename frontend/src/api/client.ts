@@ -10,11 +10,17 @@ export interface User {
 export interface Lesson {
   id: number | string
   chapter_id?: number | string
+  course_id?: number | string
   title: string
-  content?: string
+  slug?: string
+  content?: string | null
+  type?: 'video' | 'text' | 'quiz' | 'assignment' | string
   video_url?: string | null
+  duration_minutes?: number | null
   duration?: number | null
+  idx?: number
   order?: number
+  is_preview?: boolean | number
   is_completed?: boolean
   completed?: boolean
 }
@@ -23,6 +29,8 @@ export interface Chapter {
   id: number | string
   course_id?: number | string
   title: string
+  description?: string | null
+  idx?: number
   order?: number
   lessons?: Lesson[]
 }
@@ -36,7 +44,11 @@ export interface Course {
   image?: string | null
   image_url?: string | null
   price?: number | null
+  is_paid?: boolean | number
+  video_link?: string | null
+  featured?: boolean | number
   status?: string
+  instructor_id?: number | string
   instructor_name?: string
   instructor?: User | string | null
   category_id?: number | string

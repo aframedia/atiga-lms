@@ -48,6 +48,23 @@ router.get("/", async (c) => {
   return c.json({ data: rows, ...pageMeta(page, limit, Number(totalRow?.total || 0)) });
 });
 
+router.get("/mine", authRequired, requireRole("instructor", "admin"), async (c) => {
+  const user = c.get("user") as AuthUser;
+  const where = user.role === "admin" ? "" : "WHERE c.instructor_id = ?";
+  const params: any[] = user.role === "admin" ? [] : [user.id];
+  const rows = await query<any>(
+    `SELECT c.*, cat.name as category_name, u.name as instructor_name,
+      (SELECT COUNT(*) FROM course_chapter ch WHERE ch.course_id = c.id) as chapter_count,
+      (SELECT COUNT(*) FROM course_lesson l WHERE l.course_id = c.id) as lesson_count
+     FROM lms_course c
+     LEFT JOIN lms_category cat ON cat.id = c.category_id
+     LEFT JOIN users u ON u.id = c.instructor_id
+     ${where} ORDER BY c.created_at DESC, c.id DESC`,
+    params,
+  );
+  return c.json({ data: rows });
+});
+
 router.get("/:idOrSlug", async (c) => {
   const key = c.req.param("idOrSlug");
   const course = await queryOne<any>(
@@ -106,10 +123,16 @@ router.patch("/:id", authRequired, requireRole("instructor", "admin"), async (c)
   return c.json(course);
 });
 
-router.delete("/:id", authRequired, requireRole("admin"), async (c) => {
+router.delete("/:id", authRequired, requireRole("instructor", "admin"), async (c) => {
+  const user = c.get("user") as AuthUser;
   const id = c.req.param("id");
-  const existing = await queryOne("SELECT id FROM lms_course WHERE id = ?", [id]);
+  const existing = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [id]);
   if (!existing) throw new AppError(404, "Course not found");
+  if (user.role !== "admin" && String(existing.instructor_id) !== String(user.id)) throw new AppError(403, "Only the course instructor or an admin can delete this course");
+  if (existing.status === "published") {
+    const enrolled = await queryOne<any>("SELECT COUNT(*) as n FROM lms_enrollment WHERE course_id = ? AND status != 'dropped'", [id]);
+    if (Number(enrolled?.n || 0) > 0 && user.role !== "admin") throw new AppError(400, "Cannot delete a published course with enrollments");
+  }
   await query("DELETE FROM lms_course WHERE id = ?", [id]);
   return c.json({ ok: true });
 });
@@ -123,6 +146,53 @@ router.post("/:id/publish", authRequired, requireRole("instructor", "admin"), as
   await query("UPDATE lms_course SET status = 'published' WHERE id = ?", [id]);
   const course = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [id]);
   return c.json(course);
+});
+
+router.post("/:id/unpublish", authRequired, requireRole("instructor", "admin"), async (c) => {
+  const user = c.get("user") as AuthUser;
+  const id = c.req.param("id");
+  const existing = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [id]);
+  if (!existing) throw new AppError(404, "Course not found");
+  if (user.role !== "admin" && String(existing.instructor_id) !== String(user.id)) throw new AppError(403, "Only the course instructor or an admin can unpublish this course");
+  await query("UPDATE lms_course SET status = 'draft' WHERE id = ?", [id]);
+  const course = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [id]);
+  return c.json(course);
+});
+
+const reorderSchema = z.object({
+  chapters: z.array(z.object({ id: z.string(), idx: z.number().int() })).optional(),
+  lessons: z.array(z.object({ id: z.string(), idx: z.number().int() })).optional(),
+});
+
+router.post("/:courseId/reorder", authRequired, requireRole("instructor", "admin"), async (c) => {
+  const user = c.get("user") as AuthUser;
+  const courseId = c.req.param("courseId");
+  const course = await queryOne<any>("SELECT * FROM lms_course WHERE id = ?", [courseId]);
+  if (!course) throw new AppError(404, "Course not found");
+  if (user.role !== "admin" && String(course.instructor_id) !== String(user.id)) throw new AppError(403, "Only the course instructor or an admin can reorder this course");
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = reorderSchema.safeParse(body);
+  if (!parsed.success) throw new AppError(400, parsed.error.issues.map((i) => i.message).join("; "));
+  // Validate every id belongs to this course before updating anything.
+  for (const ch of parsed.data.chapters ?? []) {
+    const row = await queryOne<any>("SELECT id FROM course_chapter WHERE id = ? AND course_id = ?", [ch.id, courseId]);
+    if (!row) throw new AppError(400, `Chapter ${ch.id} does not belong to this course`);
+  }
+  for (const ls of parsed.data.lessons ?? []) {
+    const row = await queryOne<any>("SELECT id FROM course_lesson WHERE id = ? AND course_id = ?", [ls.id, courseId]);
+    if (!row) throw new AppError(400, `Lesson ${ls.id} does not belong to this course`);
+  }
+  for (const ch of parsed.data.chapters ?? []) {
+    await query("UPDATE course_chapter SET idx = ? WHERE id = ?", [ch.idx, ch.id]);
+  }
+  for (const ls of parsed.data.lessons ?? []) {
+    await query("UPDATE course_lesson SET idx = ? WHERE id = ?", [ls.idx, ls.id]);
+  }
+  const chapters = await query<any>("SELECT * FROM course_chapter WHERE course_id = ? ORDER BY idx ASC, id ASC", [courseId]);
+  for (const ch of chapters) {
+    ch.lessons = await query<any>("SELECT * FROM course_lesson WHERE chapter_id = ? ORDER BY idx ASC, id ASC", [ch.id]);
+  }
+  return c.json({ ...course, chapters });
 });
 
 export default router;
