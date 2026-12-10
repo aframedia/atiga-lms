@@ -21,7 +21,7 @@
       <div v-if="certificates.length">
         <div v-for="c in certificates" :key="c.id" class="card">
           <p><strong>{{ c.course_title || c.course?.title || 'Mapel' }}</strong></p>
-          <p class="muted">{{ c.certificate_id || '' }} · {{ c.issued_at || '' }}</p>
+          <p class="muted">{{ c.certificate_id || '' }} · {{ formatDateID(c.issued_at) }}</p>
           <div class="row-actions">
             <a v-if="c.pdf_url" class="btn btn-primary" :href="c.pdf_url" target="_blank" rel="noopener">Download PDF</a>
             <RouterLink v-if="c.verify_url" class="btn btn-ghost" :to="c.verify_url">Verify</RouterLink>
@@ -38,7 +38,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ProgressBar from '../components/ProgressBar.vue'
 import { useAuthStore } from '../stores/auth'
-import { api, type Certificate, type Enrollment } from '../api/client'
+import { api, formatDateID, type Certificate, type Enrollment } from '../api/client'
 
 const auth = useAuthStore()
 const enrollments = ref<Enrollment[]>([])

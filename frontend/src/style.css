@@ -28,14 +28,16 @@ h1, h2, h3 { line-height: 1.2; }
 
 /* Navbar */
 .navbar { background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10; }
-.navbar-inner { display: flex; align-items: center; gap: 1.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.brand { font-size: 1.5rem; font-weight: 800; color: var(--color-text); }
+.navbar .container { max-width: 1240px; }
+.navbar-inner { display: flex; align-items: center; gap: 1rem; padding-top: 0.75rem; padding-bottom: 0.75rem; flex-wrap: nowrap; }
+.brand { font-size: 1.25rem; font-weight: 800; color: var(--color-text); white-space: nowrap; flex-shrink: 0; }
 .brand:hover { text-decoration: none; }
-.nav-links { display: flex; gap: 1rem; flex: 1; }
-.nav-links a { color: var(--color-text); font-weight: 500; }
+.nav-links { display: flex; gap: 0.65rem; flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { color: var(--color-text); font-weight: 500; font-size: 0.875rem; white-space: nowrap; flex-shrink: 0; }
 .nav-links a.router-link-active { color: var(--color-primary); }
-.nav-auth { display: flex; align-items: center; gap: 0.75rem; }
-.nav-user { color: var(--color-text); font-weight: 600; }
+.nav-auth { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+.nav-user { color: var(--color-text); font-weight: 600; white-space: nowrap; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
 
 /* Buttons */
 .btn { display: inline-block; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid transparent; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; text-align: center; }
@@ -125,7 +127,7 @@ h1, h2, h3 { line-height: 1.2; }
 @media (max-width: 640px) {
   .hero h1 { font-size: 1.8rem; }
   .navbar-inner { flex-wrap: wrap; gap: 0.75rem; }
-  .nav-links { order: 3; width: 100%; }
+  .nav-links { order: 3; width: 100%; flex-wrap: wrap; overflow-x: visible; }
 }
 
 /* Certificates */

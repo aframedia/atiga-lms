@@ -16,7 +16,7 @@
         <h3>{{ activeYear.name }}</h3>
         <p class="muted">
           Semester {{ activeYear.active_semester?.name || '—' }}
-          <span v-if="activeYear.start_date"> · {{ activeYear.start_date }} s.d. {{ activeYear.end_date || '—' }}</span>
+          <span v-if="activeYear.start_date"> · {{ formatDateID(activeYear.start_date) }} s.d. {{ formatDateID(activeYear.end_date) || '—' }}</span>
         </p>
       </div>
       <div v-else class="card">
@@ -69,7 +69,7 @@
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api, type SchoolClass, type SchoolYear } from '../api/client'
+import { api, formatDateID, type SchoolClass, type SchoolYear } from '../api/client'
 
 const auth = useAuthStore()
 const activeYear = ref<SchoolYear | null>(null)

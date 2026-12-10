@@ -371,6 +371,14 @@ export interface GraduateProfileStudent {
   dimensions: GraduateProfileDimension[]
 }
 
+/** Format an ISO/DATETIME string as an Indonesian date, e.g. "1 Juli 2026". */
+export function formatDateID(value: string | null | undefined): string {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+}
+
 export function unwrap<T>(json: unknown): T {
   if (json && typeof json === 'object' && 'data' in (json as Record<string, unknown>)) {
     return (json as Record<string, unknown>).data as T
