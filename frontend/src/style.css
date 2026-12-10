@@ -18,7 +18,8 @@ a { color: var(--color-primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3 { line-height: 1.2; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-shell { min-height: 100vh; }
+.app-content { min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }
 .main { flex: 1; }
 .section { padding: 2rem 1rem; }
 .narrow { max-width: 480px; }
@@ -26,18 +27,39 @@ h1, h2, h3 { line-height: 1.2; }
 .error { color: var(--color-danger); }
 .success { color: var(--color-success); }
 
-/* Navbar */
-.navbar { background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10; }
-.navbar .container { max-width: 1240px; }
-.navbar-inner { display: flex; align-items: center; gap: 1rem; padding-top: 0.75rem; padding-bottom: 0.75rem; flex-wrap: nowrap; }
-.brand { font-size: 1.25rem; font-weight: 800; color: var(--color-text); white-space: nowrap; flex-shrink: 0; }
-.brand:hover { text-decoration: none; }
-.nav-links { display: flex; gap: 0.65rem; flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.nav-links::-webkit-scrollbar { display: none; }
-.nav-links a { color: var(--color-text); font-weight: 500; font-size: 0.875rem; white-space: nowrap; flex-shrink: 0; }
-.nav-links a.router-link-active { color: var(--color-primary); }
-.nav-auth { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
-.nav-user { color: var(--color-text); font-weight: 600; white-space: nowrap; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
+/* Sidebar (desktop & tablet) + bottom bar (mobile) — replaces the top navbar */
+.sidebar { display: none; }
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; background: var(--color-surface); border-top: 1px solid var(--color-border); padding-bottom: env(safe-area-inset-bottom, 0); }
+.bottom-nav a { flex: 1; min-width: 0; text-align: center; padding: 0.65rem 0.2rem; font-size: 0.75rem; font-weight: 600; line-height: 1.25; color: var(--color-muted); display: flex; align-items: center; justify-content: center; min-height: 3.25rem; }
+.bottom-nav a:hover { text-decoration: none; color: var(--color-text); }
+.bottom-nav a.router-link-active { color: var(--color-primary); }
+
+@media (min-width: 768px) {
+  .bottom-nav { display: none; }
+  .sidebar { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; width: 200px; background: var(--color-surface); border-right: 1px solid var(--color-border); z-index: 10; padding: 1rem 0.75rem; }
+  .app-content { margin-left: 200px; }
+  .sidebar-brand { font-size: 1.15rem; font-weight: 800; color: var(--color-text); white-space: nowrap; padding: 0.25rem 0.75rem; }
+  .sidebar-brand:hover { text-decoration: none; }
+  .sidebar-nav { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 1rem; flex: 1; overflow-y: auto; }
+  .sidebar-nav a { color: var(--color-text); font-weight: 500; font-size: 0.9rem; padding: 0.5rem 0.75rem; border-radius: 8px; white-space: nowrap; }
+  .sidebar-nav a:hover { text-decoration: none; background: #f1f5f9; }
+  .sidebar-nav a.router-link-active { background: #dbeafe; color: var(--color-primary); font-weight: 700; }
+  .sidebar-user { border-top: 1px solid var(--color-border); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .sidebar-user-name { color: var(--color-text); font-weight: 600; font-size: 0.9rem; padding: 0.25rem 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (min-width: 1024px) {
+  .sidebar { width: 240px; padding: 1.25rem 1rem; }
+  .app-content { margin-left: 240px; }
+  .sidebar-brand { font-size: 1.25rem; }
+  .sidebar-nav a { font-size: 1rem; padding: 0.55rem 0.75rem; }
+  .sidebar-user-name { font-size: 1rem; }
+}
+
+@media (max-width: 767px) {
+  /* Ruang di bawah konten agar tidak tertutup bottom bar */
+  .app-content { padding-bottom: 4.25rem; }
+}
 
 /* Buttons */
 .btn { display: inline-block; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid transparent; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; text-align: center; }
@@ -126,8 +148,6 @@ h1, h2, h3 { line-height: 1.2; }
 
 @media (max-width: 640px) {
   .hero h1 { font-size: 1.8rem; }
-  .navbar-inner { flex-wrap: wrap; gap: 0.75rem; }
-  .nav-links { order: 3; width: 100%; flex-wrap: wrap; overflow-x: visible; }
 }
 
 /* Certificates */
