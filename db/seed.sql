@@ -200,3 +200,12 @@ INSERT INTO lms_live_class (id, course_id, batch_id, title, description, start_t
   (UUID(), @course_web, @batch_web_1, 'Sesi Live: Pengenalan Web',
    'Sesi pembuka batch: perkenalan dan gambaran kursus.',
    '2026-12-05 10:00:00', 60, 'https://meet.example.com/web-2026-sesi-0', @user_instructor);
+
+-- ---------------------------------------------------------------------------
+-- Lesson discussions: lesson 1 "Pengenalan HTML" (course 1)
+-- ---------------------------------------------------------------------------
+INSERT INTO lms_discussion (id, lesson_id, user_id, parent_id, content) VALUES
+  (UUID(), @lesson_html, @user_student1, NULL,
+   'Halo, apakah tag <header> wajib dipakai di setiap halaman?'),
+  (UUID(), @lesson_html, @user_instructor, NULL,
+   'Tidak wajib — <header> dipakai untuk bagian pengantar halaman atau section. Silakan tanya lagi kalau ada yang belum jelas.');

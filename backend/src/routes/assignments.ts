@@ -73,6 +73,27 @@ router.get("/assignments/:id/submissions", authRequired, requireRole("instructor
   ));
 });
 
+router.delete("/submissions/:id", authRequired, async (c) => {
+  const user = c.get("user") as AuthUser;
+  const id = c.req.param("id");
+  const sub = await queryOne<any>(
+    `SELECT s.*, a.course_id, co.instructor_id as course_instructor_id
+     FROM lms_assignment_submission s
+     LEFT JOIN lms_assignment a ON a.id = s.assignment_id
+     LEFT JOIN lms_course co ON co.id = a.course_id
+     WHERE s.id = ?`,
+    [id],
+  );
+  if (!sub) throw new AppError(404, "Submission not found");
+  const isAuthor = String(sub.user_id) === String(user.id);
+  const isInstructor = String(sub.course_instructor_id) === String(user.id);
+  if (!isAuthor && !isInstructor && user.role !== "admin") {
+    throw new AppError(403, "Only the author, the course instructor, or an admin can withdraw this submission");
+  }
+  await query("DELETE FROM lms_assignment_submission WHERE id = ?", [id]);
+  return c.json({ ok: true });
+});
+
 router.patch("/submissions/:id/grade", authRequired, requireRole("instructor", "admin"), async (c) => {
   const id = c.req.param("id");
   const body = await c.req.json().catch(() => ({}));

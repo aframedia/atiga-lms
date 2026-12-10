@@ -187,6 +187,44 @@ export interface Assignment {
   total_marks?: number
 }
 
+export interface AssignmentSubmission {
+  id: number | string
+  assignment_id?: number | string
+  user_id?: number | string
+  student_name?: string
+  student_email?: string
+  content?: string | null
+  file_url?: string | null
+  status?: string
+  grade?: number | null
+  feedback?: string | null
+  submitted_at?: string
+}
+
+export interface Discussion {
+  id: number | string
+  lesson_id?: number | string
+  user_id?: number | string
+  user_name?: string
+  user_role?: string
+  parent_id?: number | string | null
+  content: string
+  created_at?: string
+  updated_at?: string
+  replies?: Discussion[]
+}
+
+export interface Upload {
+  id: number | string
+  url: string
+  original_name: string
+  size_bytes?: number
+  mime_type?: string | null
+  assignment_id?: number | string | null
+  lesson_id?: number | string | null
+  created_at?: string
+}
+
 export function unwrap<T>(json: unknown): T {
   if (json && typeof json === 'object' && 'data' in (json as Record<string, unknown>)) {
     return (json as Record<string, unknown>).data as T
@@ -235,6 +273,63 @@ export const api = {
   post: <T>(path: string, body?: unknown, auth = true) => request<T>(path, { method: 'POST', body, auth }),
   patch: <T>(path: string, body?: unknown, auth = true) => request<T>(path, { method: 'PATCH', body, auth }),
   del: <T>(path: string, auth = true) => request<T>(path, { method: 'DELETE', auth }),
+}
+
+/** Upload one file as multipart/form-data. Returns the created upload record
+ * (its `url` is the /uploads/<stored_name> path). */
+export async function uploadFile(file: File, opts: { assignmentId?: number | string; lessonId?: number | string } = {}): Promise<Upload> {
+  const form = new FormData()
+  form.append('file', file)
+  if (opts.assignmentId !== undefined) form.append('assignment_id', String(opts.assignmentId))
+  if (opts.lessonId !== undefined) form.append('lesson_id', String(opts.lessonId))
+  const headers: Record<string, string> = {}
+  const token = localStorage.getItem('lms_token')
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  const res = await fetch(`${API}/api/uploads`, { method: 'POST', headers, body: form })
+  let json: unknown = null
+  try {
+    json = await res.json()
+  } catch {
+    json = null
+  }
+  if (!res.ok) {
+    let msg = `Upload failed (${res.status})`
+    if (json && typeof json === 'object') {
+      const rec = json as Record<string, unknown>
+      if (typeof rec.error === 'string') msg = rec.error
+      else if (typeof rec.message === 'string') msg = rec.message
+    }
+    throw new Error(msg)
+  }
+  return unwrap<Upload>(json)
+}
+
+/** Download a protected /uploads/* file with the auth token and save it
+ * under its original filename. */
+export async function downloadUpload(url: string, filename: string): Promise<void> {
+  const headers: Record<string, string> = {}
+  const token = localStorage.getItem('lms_token')
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  const res = await fetch(`${API}${url}`, { headers })
+  if (!res.ok) {
+    let msg = `Download failed (${res.status})`
+    try {
+      const json = (await res.json()) as Record<string, unknown>
+      if (typeof json.error === 'string') msg = json.error
+    } catch {
+      /* keep the status message */
+    }
+    throw new Error(msg)
+  }
+  const blob = await res.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = objectUrl
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(objectUrl)
 }
 
 export default api

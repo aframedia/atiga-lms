@@ -64,8 +64,8 @@ async function main() {
   const cmd = process.argv[2];
   try {
     if (cmd === "migrate") {
-      const file = join(migrationsDir, "001_init.sql");
-      await runFile(file, "migrate");
+      await runFile(join(migrationsDir, "001_init.sql"), "migrate");
+      await runFile(join(migrationsDir, "002_discussions_uploads.sql"), "migrate");
       console.log("Migration complete.");
     } else if (cmd === "seed") {
       await runFile(seedFile, "seed");
