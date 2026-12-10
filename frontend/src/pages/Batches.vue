@@ -9,9 +9,12 @@
         <p>{{ b.description || '' }}</p>
         <p class="muted" v-if="b.course_title">Course: {{ b.course_title }}</p>
         <p class="muted" v-if="b.start_date">Starts: {{ b.start_date }}</p>
-        <button class="btn btn-primary" :disabled="b.enrolled || enrollingId === b.id" @click="enroll(b)">
-          {{ b.enrolled ? 'Enrolled' : enrollingId === b.id ? 'Enrolling…' : 'Enroll in batch' }}
-        </button>
+        <div class="row-actions">
+          <RouterLink :to="`/batches/${b.id}`" class="btn btn-ghost btn-sm">View schedule</RouterLink>
+          <button class="btn btn-primary btn-sm" :disabled="b.enrolled || enrollingId === b.id" @click="enroll(b)">
+            {{ b.enrolled ? 'Enrolled' : enrollingId === b.id ? 'Enrolling…' : 'Enroll in batch' }}
+          </button>
+        </div>
         <p v-if="messages[String(b.id)]" class="success">{{ messages[String(b.id)] }}</p>
         <p v-if="errors[String(b.id)]" class="error">{{ errors[String(b.id)] }}</p>
       </div>

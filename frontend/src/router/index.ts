@@ -17,6 +17,8 @@ import Statistics from '../pages/Statistics.vue'
 import Setup from '../pages/Setup.vue'
 import InstructorCourses from '../pages/InstructorCourses.vue'
 import CourseBuilder from '../pages/CourseBuilder.vue'
+import LiveClasses from '../pages/LiveClasses.vue'
+import BatchDetail from '../pages/BatchDetail.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -30,6 +32,8 @@ const router = createRouter({
     { path: '/register', name: 'Register', component: Register },
     { path: '/profile', name: 'Profile', component: Profile, meta: { requiresAuth: true } },
     { path: '/batches', name: 'Batches', component: Batches },
+    { path: '/batches/:id', name: 'BatchDetail', component: BatchDetail, meta: { requiresAuth: true } },
+    { path: '/live-classes', name: 'LiveClasses', component: LiveClasses },
     { path: '/programs', name: 'Programs', component: Programs },
     { path: '/assignments', name: 'Assignments', component: Assignments, meta: { requiresAuth: true } },
     { path: '/quizzes', name: 'Quizzes', component: Quizzes, meta: { requiresAuth: true } },

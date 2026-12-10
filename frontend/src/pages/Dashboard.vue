@@ -19,6 +19,18 @@
         </div>
       </div>
     </div>
+    <div v-if="liveClasses.length" class="section">
+      <h2>Upcoming live classes</h2>
+      <div class="cards-grid">
+        <div v-for="lc in liveClasses" :key="lc.id" class="card">
+          <span :class="['badge', lc.status === 'live' ? 'badge-success' : 'badge-draft']">{{ lc.status === 'live' ? 'Live now' : 'Scheduled' }}</span>
+          <h3>{{ lc.title }}</h3>
+          <p class="muted">{{ lc.course_title || '' }}{{ lc.batch_title ? ` · ${lc.batch_title}` : '' }}</p>
+          <p>{{ formatLiveDate(lc.start_time) }} · {{ lc.duration_minutes ?? 60 }} min</p>
+          <RouterLink to="/live-classes">View all live classes</RouterLink>
+        </div>
+      </div>
+    </div>
     <p v-if="!loading && !Object.keys(stats).length && !error" class="muted">No stats available yet.</p>
     <div class="dashboard-links">
       <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Create a course</RouterLink>
@@ -33,12 +45,23 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api } from '../api/client'
+import { api, type LiveClass } from '../api/client'
 
 const auth = useAuthStore()
 const stats = ref<Record<string, unknown>>({})
+const liveClasses = ref<LiveClass[]>([])
 const loading = ref(false)
 const error = ref('')
+
+function formatLiveDate(value: string) {
+  return new Date(value).toLocaleString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 // instructor stats include course_list (array) — keep stat cards scalar-only
 const scalarStats = computed(() => {
@@ -67,6 +90,12 @@ onMounted(async () => {
     stats.value = data && typeof data === 'object' ? data : {}
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Failed to load stats'
+  }
+  try {
+    const mine = await api.get<LiveClass[]>('/api/my-live-classes')
+    liveClasses.value = mine.filter((lc) => lc.status !== 'ended').slice(0, 3)
+  } catch {
+    liveClasses.value = []
   } finally {
     loading.value = false
   }

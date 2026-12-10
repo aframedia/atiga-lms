@@ -113,7 +113,24 @@ export interface Batch {
   enrolled_count?: number
   course_id?: number | string
   course_title?: string
+  course_slug?: string
   enrolled?: boolean
+}
+
+export interface LiveClass {
+  id: number | string
+  course_id?: number | string
+  batch_id?: number | string | null
+  title: string
+  description?: string | null
+  start_time: string
+  duration_minutes?: number | null
+  meeting_url?: string | null
+  instructor_id?: number | string | null
+  course_title?: string
+  batch_title?: string
+  instructor_name?: string
+  status?: 'scheduled' | 'live' | 'ended' | string
 }
 
 export interface Review {

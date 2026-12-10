@@ -7,6 +7,7 @@
         <RouterLink to="/courses">Courses</RouterLink>
         <RouterLink to="/programs">Programs</RouterLink>
         <RouterLink to="/batches">Batches</RouterLink>
+        <RouterLink to="/live-classes">Live Classes</RouterLink>
         <RouterLink to="/quizzes">Quizzes</RouterLink>
         <RouterLink to="/assignments">Assignments</RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/instructor/courses">My Courses</RouterLink>

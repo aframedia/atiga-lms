@@ -189,3 +189,14 @@ INSERT INTO lms_batch_enrollment (id, batch_id, user_id, status) VALUES
 -- ---------------------------------------------------------------------------
 INSERT INTO lms_enrollment (id, user_id, course_id, batch_id, status) VALUES
   (UUID(), @user_student1, @course_web, @batch_web_1, 'enrolled');
+
+-- ---------------------------------------------------------------------------
+-- Live classes: Batch 1 — Web 2026 (course 1, taught by Budi)
+-- ---------------------------------------------------------------------------
+INSERT INTO lms_live_class (id, course_id, batch_id, title, description, start_time, duration_minutes, meeting_url, instructor_id) VALUES
+  (UUID(), @course_web, @batch_web_1, 'Sesi Live: Dasar HTML & CSS',
+   'Sesi tanya jawab dan latihan langsung seputar HTML dan CSS.',
+   '2027-01-10 10:00:00', 60, 'https://meet.example.com/web-2026-sesi-1', @user_instructor),
+  (UUID(), @course_web, @batch_web_1, 'Sesi Live: Pengenalan Web',
+   'Sesi pembuka batch: perkenalan dan gambaran kursus.',
+   '2026-12-05 10:00:00', 60, 'https://meet.example.com/web-2026-sesi-0', @user_instructor);
