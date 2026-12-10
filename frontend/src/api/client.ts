@@ -158,11 +158,14 @@ export interface Enrollment {
 export interface Certificate {
   id: number | string
   certificate_id?: string
+  course_id?: number | string
   course_title?: string
   course_slug?: string
   course?: Course | null
   issued_at?: string
   certificate_url?: string | null
+  pdf_url?: string | null
+  verify_url?: string | null
   code?: string
 }
 

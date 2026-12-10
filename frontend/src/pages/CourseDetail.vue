@@ -58,6 +58,27 @@
         <p v-if="checkoutError" class="error">{{ checkoutError }}</p>
       </div>
       <ProgressBar v-if="enrolled" :percent="progressPercent" />
+      <div v-if="enrolled" class="card cert-box">
+        <h2>Certificate</h2>
+        <div v-if="certificate">
+          <p class="success">You have earned a certificate for this course.</p>
+          <p class="muted">{{ certificate.certificate_id }} · {{ certificate.issued_at || '' }}</p>
+          <div class="row-actions">
+            <a v-if="certificate.pdf_url" class="btn btn-primary" :href="certificate.pdf_url" target="_blank" rel="noopener">Download PDF</a>
+            <RouterLink v-if="certificate.verify_url" class="btn btn-ghost" :to="certificate.verify_url">Verify</RouterLink>
+          </div>
+        </div>
+        <div v-else-if="progressPercent >= 100">
+          <p>You have completed 100% of this course — claim your certificate.</p>
+          <button class="btn btn-primary" :disabled="certClaiming" @click="claimCertificate">
+            {{ certClaiming ? 'Claiming…' : 'Claim certificate' }}
+          </button>
+          <p v-if="certError" class="error">{{ certError }}</p>
+        </div>
+        <p v-else class="muted">
+          Complete {{ remainingLessons }} more {{ remainingLessons === 1 ? 'lesson' : 'lessons' }} to earn your certificate ({{ progressPercent }}% complete).
+        </p>
+      </div>
       <p>{{ course.description || '' }}</p>
       <h2>Course outline</h2>
       <CourseOutline :chapters="course.chapters || []" :course-slug="course.slug" :completed-ids="completedIds" />
@@ -96,7 +117,7 @@ import CourseOutline from '../components/CourseOutline.vue'
 import ProgressBar from '../components/ProgressBar.vue'
 import { useCourseStore } from '../stores/course'
 import { useAuthStore } from '../stores/auth'
-import { api, formatIDR, type Course, type Payment, type Review } from '../api/client'
+import { api, formatIDR, type Certificate, type Course, type Payment, type Review } from '../api/client'
 
 const route = useRoute()
 const router = useRouter()
@@ -114,6 +135,14 @@ const completedIds = ref<Array<number | string>>([])
 const reviewRating = ref(5)
 const reviewComment = ref('')
 const reviewError = ref('')
+const certificate = ref<Certificate | null>(null)
+const certClaiming = ref(false)
+const certError = ref('')
+const totalLessons = computed(() => {
+  const chapters = course.value?.chapters || []
+  return chapters.reduce((n: number, ch: any) => n + (ch.lessons?.length || 0), 0)
+})
+const remainingLessons = computed(() => Math.max(0, totalLessons.value - completedIds.value.length))
 
 const enrolled = computed(() => !!(course.value?.enrolled || course.value?.is_enrolled))
 const isPaidCourse = computed(() => {
@@ -177,6 +206,12 @@ async function load() {
         completedIds.value = store.completedLessonIds
       } catch {
         progressPercent.value = 0
+      }
+      try {
+        const certs = await api.get<Certificate[]>('/api/me/certificates')
+        certificate.value = certs.find((ct) => String(ct.course_id) === String(course.value?.id)) || null
+      } catch {
+        certificate.value = null
       }
     } else if (auth.isLoggedIn && isPaidCourse.value) {
       // A pending checkout for this course can be resumed instead of
@@ -248,6 +283,19 @@ async function payNow() {
     checkoutError.value = e instanceof Error ? e.message : 'Payment failed'
   } finally {
     paying.value = false
+  }
+}
+
+async function claimCertificate() {
+  if (!course.value) return
+  certClaiming.value = true
+  certError.value = ''
+  try {
+    certificate.value = await api.post<Certificate>(`/api/courses/${course.value.id}/certificate`, {})
+  } catch (e) {
+    certError.value = e instanceof Error ? e.message : 'Failed to claim certificate'
+  } finally {
+    certClaiming.value = false
   }
 }
 

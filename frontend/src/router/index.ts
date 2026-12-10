@@ -21,6 +21,7 @@ import LiveClasses from '../pages/LiveClasses.vue'
 import BatchDetail from '../pages/BatchDetail.vue'
 import MyPayments from '../pages/MyPayments.vue'
 import InstructorCoupons from '../pages/InstructorCoupons.vue'
+import VerifyCertificate from '../pages/VerifyCertificate.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -28,6 +29,7 @@ const router = createRouter({
     { path: '/', name: 'Home', component: Home },
     { path: '/courses', name: 'Courses', component: Courses },
     { path: '/courses/:slug', name: 'CourseDetail', component: CourseDetail },
+    { path: '/verify/:certificateId', name: 'VerifyCertificate', component: VerifyCertificate },
     { path: '/courses/:slug/lessons/:lessonId', name: 'Lesson', component: Lesson, meta: { requiresAuth: true } },
     { path: '/quizzes/:id', name: 'QuizPage', component: QuizPage },
     { path: '/login', name: 'Login', component: Login },

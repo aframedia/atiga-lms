@@ -22,7 +22,10 @@
         <div v-for="c in certificates" :key="c.id" class="card">
           <p><strong>{{ c.course_title || c.course?.title || 'Course' }}</strong></p>
           <p class="muted">{{ c.certificate_id || '' }} · {{ c.issued_at || '' }}</p>
-          <a v-if="c.certificate_url" :href="c.certificate_url" target="_blank" rel="noopener">View certificate</a>
+          <div class="row-actions">
+            <a v-if="c.pdf_url" class="btn btn-primary" :href="c.pdf_url" target="_blank" rel="noopener">Download PDF</a>
+            <RouterLink v-if="c.verify_url" class="btn btn-ghost" :to="c.verify_url">Verify</RouterLink>
+          </div>
         </div>
       </div>
       <p v-else class="muted">No certificates yet.</p>
@@ -66,7 +69,7 @@ onMounted(async () => {
     enrollments.value = []
   }
   try {
-    certificates.value = await api.get<Certificate[]>('/api/certificates/me')
+    certificates.value = await api.get<Certificate[]>('/api/me/certificates')
   } catch {
     certificates.value = []
   }
