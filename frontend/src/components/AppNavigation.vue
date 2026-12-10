@@ -24,6 +24,7 @@
         <RouterLink to="/live-classes" title="Kelas Live" aria-label="Kelas Live"><NavIcon name="video" /><span class="nav-label">Kelas Live</span></RouterLink>
         <RouterLink to="/assignments" title="Tugas" aria-label="Tugas"><NavIcon name="clipboard" /><span class="nav-label">Tugas</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school/attendance" title="Absensi" aria-label="Absensi"><NavIcon name="check" /><span class="nav-label">Absensi</span></RouterLink>
+        <RouterLink v-if="auth.isInstructor" to="/school/grades" title="Nilai" aria-label="Nilai"><NavIcon name="filetext" /><span class="nav-label">Nilai</span></RouterLink>
         <RouterLink to="/quizzes" title="Kuis" aria-label="Kuis"><NavIcon name="help" /><span class="nav-label">Kuis</span></RouterLink>
         <RouterLink to="/programs" title="Program" aria-label="Program"><NavIcon name="grid" /><span class="nav-label">Program</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school" title="Sekolah" aria-label="Sekolah"><NavIcon name="school" /><span class="nav-label">Sekolah</span></RouterLink>
@@ -104,6 +105,8 @@
           <RouterLink to="/batches"><NavIcon name="users" /><span>Rombel</span></RouterLink>
           <RouterLink to="/live-classes"><NavIcon name="video" /><span>Kelas Live</span></RouterLink>
           <RouterLink v-if="auth.isInstructor" to="/school/attendance"><NavIcon name="check" /><span>Absensi</span></RouterLink>
+          <RouterLink v-if="auth.isInstructor" to="/school/grades"><NavIcon name="filetext" /><span>Nilai</span></RouterLink>
+          <RouterLink to="/school/rapor"><NavIcon name="star" /><span>Rapor</span></RouterLink>
           <RouterLink to="/quizzes"><NavIcon name="help" /><span>Kuis</span></RouterLink>
           <RouterLink to="/programs"><NavIcon name="grid" /><span>Program</span></RouterLink>
           <RouterLink v-if="auth.isInstructor" to="/school"><NavIcon name="school" /><span>Sekolah</span></RouterLink>
@@ -152,6 +155,8 @@ const iconPaths: Record<string, string> = {
   user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   userplus: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
   login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
+  filetext: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
 }
 
@@ -206,6 +211,9 @@ const sheetPaths = [
   '/school/graduate-profile',
   '/batches',
   '/live-classes',
+  '/school/attendance',
+  '/school/grades',
+  '/school/rapor',
   '/quizzes',
   '/programs',
   '/school',
@@ -213,7 +221,9 @@ const sheetPaths = [
   '/statistics',
   '/profile',
 ]
-const sheetActive = computed(() => sheetPaths.includes(route.path))
+const sheetActive = computed(
+  () => sheetPaths.includes(route.path) || route.path.startsWith('/school/students/'),
+)
 
 function toggleSheet() {
   sheetOpen.value = !sheetOpen.value

@@ -19,6 +19,11 @@
           :to="`/school/attendance?class=${cls.id}`"
           class="btn btn-primary"
         >Absensi</RouterLink>
+        <RouterLink
+          v-if="auth.isInstructor"
+          :to="`/school/grades?class=${cls.id}`"
+          class="btn btn-primary"
+        >Rapor</RouterLink>
       </div>
       <p v-if="success" class="success">{{ success }}</p>
       <p v-if="actionError" class="error">{{ actionError }}</p>

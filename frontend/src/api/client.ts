@@ -284,6 +284,7 @@ export interface SchoolClassSubject {
   subject_code?: string
   subject_name?: string
   subject_grade?: number | null
+  kkm?: number | null
   teacher_id?: number | string | null
   teacher_name?: string | null
 }
@@ -312,6 +313,7 @@ export interface SchoolSubject {
   description?: string | null
   course_id?: number | string | null
   course_title?: string | null
+  kkm?: number | null
 }
 
 export interface Child {
@@ -337,6 +339,7 @@ export interface GraduateProfileDimension {
   description: string
   idx?: number
   level?: 'MB' | 'SB' | 'BSH' | 'SAB' | null
+  level_label?: string | null
   note?: string | null
   assessed_at?: string | null
   assessed_by_name?: string | null
@@ -461,6 +464,103 @@ export function formatDateID(value: string | null | undefined): string {
   // strings (e.g. a stored 2026-07-01 00:00 becomes 2026-06-30T17:00:00.000Z),
   // and formatting in the viewer's local timezone would shift the day back.
   return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(d)
+}
+
+export type GradeCategory = 'tugas' | 'kuis' | 'uts' | 'uas'
+
+export const GRADE_CATEGORIES: Array<{ code: GradeCategory; label: string }> = [
+  { code: 'tugas', label: 'Tugas' },
+  { code: 'kuis', label: 'Kuis' },
+  { code: 'uts', label: 'UTS' },
+  { code: 'uas', label: 'UAS' },
+]
+
+export const GRADE_WEIGHTS: Record<GradeCategory, number> = {
+  tugas: 0.3,
+  kuis: 0.2,
+  uts: 0.2,
+  uas: 0.3,
+}
+
+export interface GradeRow {
+  id: number | string
+  subject_id: number | string
+  category: GradeCategory | string
+  title: string
+  score: number
+  max_score: number
+  recorded_by?: number | string | null
+  recorded_by_name?: string | null
+}
+
+export interface GradeMatrixStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  grades: GradeRow[]
+}
+
+export interface GradeMatrix {
+  class: { id: number | string; name: string; grade: number }
+  semester: SchoolSemester
+  subject_id?: number | string | null
+  category?: string | null
+  subjects: SchoolClassSubject[]
+  students: GradeMatrixStudent[]
+}
+
+export interface FinalScoreSubject {
+  subject_id: number | string
+  subject_code?: string
+  subject_name?: string
+  kkm: number
+  final: number | null
+  predicate: string | null
+  description: string | null
+  tuntas: boolean | null
+  categories: Record<GradeCategory, number | null>
+}
+
+export interface FinalScoresSubjectInfo {
+  subject_id: number | string
+  subject_code?: string
+  subject_name?: string
+  kkm: number
+  teacher_name?: string | null
+}
+
+export interface FinalScoresStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  subjects: FinalScoreSubject[]
+}
+
+export interface FinalScores {
+  class: { id: number | string; name: string; grade: number }
+  semester: SchoolSemester
+  weights: Record<GradeCategory, number>
+  subjects: FinalScoresSubjectInfo[]
+  students: FinalScoresStudent[]
+}
+
+export interface RaporSubject extends FinalScoreSubject {
+  teacher_name?: string | null
+}
+
+export interface Rapor {
+  student: { id: number | string; name: string; email: string }
+  class: {
+    id: number | string
+    name: string
+    grade: number
+    academic_year_name?: string | null
+    homeroom_teacher_name?: string | null
+  }
+  semester: SchoolSemester & { academic_year_name?: string | null }
+  subjects: RaporSubject[]
+  attendance: AttendanceSummary
+  graduate_profile: GraduateProfileDimension[]
 }
 
 export function unwrap<T>(json: unknown): T {

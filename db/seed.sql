@@ -297,3 +297,23 @@ INSERT INTO school_attendance (id, class_id, subject_id, date, student_id, statu
   (UUID(), @class_7a, @subj_mtk, '2026-12-09', @user_student1, 'H', NULL, @user_instructor),
   (UUID(), @class_7a, @subj_mtk, '2026-12-09', @user_student2, 'S', 'Demam', @user_instructor)
 ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note), recorded_by = VALUES(recorded_by);
+
+-- ---------------------------------------------------------------------------
+-- Penilaian (contoh): kelas 7A, semester Ganjil. MTK — Ani 85/90/88/92,
+-- Citra 70/65/72/68. IPA — Ani 90/85, Citra 75/70. Dicatat Budi.
+-- ON DUPLICATE KEY UPDATE supaya seed aman dijalankan ulang.
+-- ---------------------------------------------------------------------------
+INSERT INTO school_grade (id, class_id, subject_id, semester_id, student_id, category, title, score, max_score, recorded_by) VALUES
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student1, 'tugas', 'Tugas 1', 85, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student1, 'kuis', 'Kuis 1', 90, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student1, 'uts', 'UTS', 88, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student1, 'uas', 'UAS', 92, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student2, 'tugas', 'Tugas 1', 70, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student2, 'kuis', 'Kuis 1', 65, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student2, 'uts', 'UTS', 72, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, @semester_ganjil, @user_student2, 'uas', 'UAS', 68, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student1, 'tugas', 'Tugas 1', 90, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student1, 'uts', 'UTS', 85, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student2, 'tugas', 'Tugas 1', 75, 100, @user_instructor),
+  (UUID(), @class_7a, @subj_ipa, @semester_ganjil, @user_student2, 'uts', 'UTS', 70, 100, @user_instructor)
+ON DUPLICATE KEY UPDATE score = VALUES(score), max_score = VALUES(max_score), recorded_by = VALUES(recorded_by);

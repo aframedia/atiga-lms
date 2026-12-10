@@ -33,6 +33,7 @@
             <span>Alpa <b>{{ childAttendance[String(ch.student_id)].summary.A }}</b></span>
             <span v-if="childAttendance[String(ch.student_id)].summary.total">· {{ childAttendance[String(ch.student_id)].summary.percent_present }}% hadir</span>
           </p>
+          <RouterLink :to="`/school/students/${ch.student_id}/rapor`" class="btn btn-primary btn-sm">Lihat rapor</RouterLink>
         </div>
       </div>
     </div>
@@ -78,6 +79,7 @@
     <div class="dashboard-links">
       <RouterLink v-if="auth.isInstructor" to="/school" class="btn btn-primary">Sekolah</RouterLink>
       <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Buat mapel</RouterLink>
+      <RouterLink v-if="auth.user?.role === 'student'" to="/school/rapor" class="btn btn-primary">Rapor saya</RouterLink>
       <RouterLink to="/school/graduate-profile" class="btn btn-ghost">Profil Lulusan</RouterLink>
       <RouterLink to="/courses" class="btn btn-primary">Jelajahi mapel</RouterLink>
       <RouterLink to="/profile" class="btn btn-ghost">Profil saya</RouterLink>

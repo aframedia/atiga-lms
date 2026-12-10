@@ -470,6 +470,7 @@ const subjectSchema = z.object({
   grade: z.number().int().min(7).max(9).optional().nullable(),
   description: z.string().optional().nullable(),
   course_id: z.string().optional().nullable(),
+  kkm: z.number().int().min(0).max(100).optional().nullable(),
 });
 
 router.get("/school/subjects", authRequired, async (c) => {
@@ -499,8 +500,8 @@ router.post("/school/subjects", authRequired, requireRole("admin"), async (c) =>
   const id = crypto.randomUUID();
   try {
     await query(
-      "INSERT INTO school_subject (id, code, name, grade, description, course_id) VALUES (?, ?, ?, ?, ?, ?)",
-      [id, d.code.toUpperCase(), d.name, d.grade ?? null, d.description ?? null, d.course_id ?? null],
+      "INSERT INTO school_subject (id, code, name, grade, description, course_id, kkm) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [id, d.code.toUpperCase(), d.name, d.grade ?? null, d.description ?? null, d.course_id ?? null, d.kkm ?? 75],
     );
   } catch (err: any) {
     if (isDup(err)) throw new AppError(409, "A subject with this code already exists");
@@ -527,6 +528,7 @@ router.patch("/school/subjects/:id", authRequired, requireRole("admin"), async (
   if (d.grade !== undefined) { fields.push("grade = ?"); params.push(d.grade); }
   if (d.description !== undefined) { fields.push("description = ?"); params.push(d.description); }
   if (d.course_id !== undefined) { fields.push("course_id = ?"); params.push(d.course_id); }
+  if (d.kkm !== undefined) { fields.push("kkm = ?"); params.push(d.kkm); }
   if (!fields.length) throw new AppError(400, "Nothing to update");
   try {
     await query(`UPDATE school_subject SET ${fields.join(", ")} WHERE id = ?`, [...params, id]);
