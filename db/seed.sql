@@ -22,12 +22,13 @@ SET @cat_programming_id = LAST_INSERT_ID();
 SET @cat_data_id = LAST_INSERT_ID() + 1;
 
 -- ---------------------------------------------------------------------------
--- Users (password for all four: password123)
+-- Users (password for all five: password123)
 -- ---------------------------------------------------------------------------
 SET @user_admin = UUID();
 SET @user_instructor = UUID();
 SET @user_student1 = UUID();
 SET @user_student2 = UUID();
+SET @user_parent = UUID();
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
   (@user_admin, 'Admin LMS', 'admin@lms.local',
@@ -37,7 +38,9 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
   (@user_student1, 'Ani Pelajar', 'student1@lms.local',
    '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student'),
   (@user_student2, 'Citra Pelajar', 'student2@lms.local',
-   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student');
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'student'),
+  (@user_parent, 'Dewi Orang Tua', 'parent@lms.local',
+   '$2b$10$MHLNe0PTLUl224OLxhPO2uLNGsZhGlgb4z8oPdErbKSxPSEsv92iW', 'parent');
 
 -- ---------------------------------------------------------------------------
 -- Courses (course 1 free, course 2 paid — Rp 149.000)
@@ -216,3 +219,62 @@ INSERT INTO lms_discussion (id, lesson_id, user_id, parent_id, content) VALUES
 INSERT INTO lms_coupon (id, code, discount_type, discount_value, max_uses, valid_from, valid_until, course_id, is_active, created_by) VALUES
   (UUID(), 'WELCOME10', 'percent', 10, NULL, NULL, NULL, NULL, 1, @user_instructor),
   (UUID(), 'MARIA50', 'percent', 50, NULL, NULL, NULL, @course_db, 1, @user_instructor);
+
+-- ---------------------------------------------------------------------------
+-- School foundation (SMP, Kurikulum Merdeka): tahun ajaran, semester, rombel,
+-- mata pelajaran, siswa per kelas, dan tautan orang tua
+-- ---------------------------------------------------------------------------
+SET @year_2627 = UUID();
+SET @semester_ganjil = UUID();
+SET @class_7a = UUID();
+SET @class_8a = UUID();
+SET @class_9a = UUID();
+
+INSERT INTO school_academic_year (id, name, start_date, end_date, is_active) VALUES
+  (@year_2627, '2026/2027', '2026-07-01', '2027-06-30', 1);
+
+INSERT INTO school_semester (id, academic_year_id, name, start_date, end_date, is_active) VALUES
+  (@semester_ganjil, @year_2627, 'Ganjil', '2026-07-01', '2026-12-31', 1);
+
+INSERT INTO school_class (id, academic_year_id, grade, name, homeroom_teacher_id, capacity) VALUES
+  (@class_7a, @year_2627, 7, '7A', @user_instructor, 32),
+  (@class_8a, @year_2627, 8, '8A', NULL, 32),
+  (@class_9a, @year_2627, 9, '9A', NULL, 32);
+
+SET @subj_mtk = UUID();
+SET @subj_ipa = UUID();
+SET @subj_ips = UUID();
+SET @subj_bin = UUID();
+SET @subj_big = UUID();
+SET @subj_ppkn = UUID();
+SET @subj_pai = UUID();
+SET @subj_pjok = UUID();
+SET @subj_sbk = UUID();
+SET @subj_inf = UUID();
+SET @subj_prk = UUID();
+
+INSERT INTO school_subject (id, code, name, grade, course_id) VALUES
+  (@subj_mtk, 'MTK', 'Matematika', NULL, NULL),
+  (@subj_ipa, 'IPA', 'Ilmu Pengetahuan Alam', NULL, NULL),
+  (@subj_ips, 'IPS', 'Ilmu Pengetahuan Sosial', NULL, NULL),
+  (@subj_bin, 'BIN', 'Bahasa Indonesia', NULL, NULL),
+  (@subj_big, 'BIG', 'Bahasa Inggris', NULL, NULL),
+  (@subj_ppkn, 'PPKN', 'Pendidikan Pancasila', NULL, NULL),
+  (@subj_pai, 'PAI', 'Pendidikan Agama Islam', NULL, NULL),
+  (@subj_pjok, 'PJOK', 'Pendidikan Jasmani Olahraga dan Kesehatan', NULL, NULL),
+  (@subj_sbk, 'SBK', 'Seni Budaya', NULL, NULL),
+  (@subj_inf, 'INF', 'Informatika', NULL, @course_web),
+  (@subj_prk, 'PRK', 'Prakarya', NULL, NULL);
+
+INSERT INTO school_class_student (id, class_id, student_id) VALUES
+  (UUID(), @class_7a, @user_student1),
+  (UUID(), @class_7a, @user_student2);
+
+INSERT INTO school_class_subject (id, class_id, subject_id, teacher_id) VALUES
+  (UUID(), @class_7a, @subj_mtk, @user_instructor),
+  (UUID(), @class_7a, @subj_ipa, @user_instructor),
+  (UUID(), @class_7a, @subj_bin, @user_instructor),
+  (UUID(), @class_7a, @subj_inf, @user_instructor);
+
+INSERT INTO school_parent_student (id, parent_id, student_id, relationship) VALUES
+  (UUID(), @user_parent, @user_student1, 'Orang Tua');

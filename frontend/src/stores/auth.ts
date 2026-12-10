@@ -14,6 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => !!token.value)
   const isInstructor = computed(() => user.value?.role === 'instructor' || user.value?.role === 'admin')
   const isAdmin = computed(() => user.value?.role === 'admin')
+  const isParent = computed(() => user.value?.role === 'parent')
 
   function setSession(t: string, u: User | null) {
     token.value = t
@@ -59,5 +60,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('lms_token')
   }
 
-  return { token, user, isLoggedIn, isInstructor, isAdmin, login, register, logout, fetchMe }
+  return { token, user, isLoggedIn, isInstructor, isAdmin, isParent, login, register, logout, fetchMe }
 })

@@ -19,6 +19,27 @@
         </div>
       </div>
     </div>
+    <div v-if="auth.isParent && children.length" class="section" id="children">
+      <h2>Anak Saya</h2>
+      <div class="cards-grid">
+        <div v-for="ch in children" :key="ch.student_id" class="card">
+          <h3>{{ ch.student_name }}</h3>
+          <p class="muted">{{ ch.relationship || 'Orang Tua' }} · {{ ch.class_name ? `Kelas ${ch.class_name}` : 'Belum masuk kelas' }}{{ ch.academic_year_name ? ` · ${ch.academic_year_name}` : '' }}</p>
+        </div>
+      </div>
+    </div>
+    <div v-if="myClass" class="section">
+      <h2>Kelas Saya</h2>
+      <div class="cards-grid">
+        <div class="card">
+          <span class="badge badge-draft">Kelas {{ myClass.grade }}</span>
+          <h3>{{ myClass.name }}</h3>
+          <p class="muted">{{ myClass.academic_year_name || '' }} · {{ myClass.student_count ?? 0 }} siswa</p>
+          <p v-if="myClass.homeroom_teacher_name" class="muted">Wali kelas: {{ myClass.homeroom_teacher_name }}</p>
+          <RouterLink :to="`/school/classes/${myClass.id}`" class="btn btn-primary btn-sm">Buka kelas</RouterLink>
+        </div>
+      </div>
+    </div>
     <div v-if="liveClasses.length" class="section">
       <h2>Upcoming live classes</h2>
       <div class="cards-grid">
@@ -33,6 +54,7 @@
     </div>
     <p v-if="!loading && !Object.keys(stats).length && !error" class="muted">No stats available yet.</p>
     <div class="dashboard-links">
+      <RouterLink v-if="auth.isInstructor" to="/school" class="btn btn-primary">Sekolah</RouterLink>
       <RouterLink v-if="auth.isInstructor" to="/instructor/courses/new" class="btn btn-primary">Create a course</RouterLink>
       <RouterLink v-if="auth.isInstructor" to="/instructor/coupons" class="btn btn-ghost">Coupons &amp; sales</RouterLink>
       <RouterLink to="/payments" class="btn btn-ghost">My payments</RouterLink>
@@ -47,11 +69,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api, type LiveClass } from '../api/client'
+import { api, type Child, type LiveClass, type SchoolClass } from '../api/client'
 
 const auth = useAuthStore()
 const stats = ref<Record<string, unknown>>({})
 const liveClasses = ref<LiveClass[]>([])
+const children = ref<Child[]>([])
+const myClass = ref<SchoolClass | null>(null)
 const loading = ref(false)
 const error = ref('')
 
@@ -98,8 +122,22 @@ onMounted(async () => {
     liveClasses.value = mine.filter((lc) => lc.status !== 'ended').slice(0, 3)
   } catch {
     liveClasses.value = []
-  } finally {
-    loading.value = false
   }
+  if (auth.isParent) {
+    try {
+      children.value = await api.get<Child[]>('/api/school/my-children')
+    } catch {
+      children.value = []
+    }
+  }
+  if (role === 'student') {
+    try {
+      const classes = await api.get<SchoolClass[]>('/api/school/classes')
+      myClass.value = classes[0] ?? null
+    } catch {
+      myClass.value = null
+    }
+  }
+  loading.value = false
 })
 </script>

@@ -300,6 +300,77 @@ export interface CourseSales {
   summary: { total_completed: number; total_revenue: number }
 }
 
+export interface SchoolYear {
+  id: number | string
+  name: string
+  start_date?: string | null
+  end_date?: string | null
+  is_active?: boolean | number
+  active_semester?: SchoolSemester | null
+}
+
+export interface SchoolSemester {
+  id: number | string
+  academic_year_id?: number | string
+  name: 'Ganjil' | 'Genap' | string
+  start_date?: string | null
+  end_date?: string | null
+  is_active?: boolean | number
+}
+
+export interface SchoolClassStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  created_at?: string
+}
+
+export interface SchoolClassSubject {
+  subject_id: number | string
+  subject_code?: string
+  subject_name?: string
+  subject_grade?: number | null
+  teacher_id?: number | string | null
+  teacher_name?: string | null
+}
+
+export interface SchoolClass {
+  id: number | string
+  academic_year_id?: number | string
+  academic_year_name?: string
+  grade: number
+  name: string
+  homeroom_teacher_id?: number | string | null
+  homeroom_teacher_name?: string | null
+  capacity?: number
+  student_count?: number
+  subject_count?: number
+  is_homeroom?: boolean | number
+  students?: SchoolClassStudent[]
+  subjects?: SchoolClassSubject[]
+}
+
+export interface SchoolSubject {
+  id: number | string
+  code: string
+  name: string
+  grade?: number | null
+  description?: string | null
+  course_id?: number | string | null
+  course_title?: string | null
+}
+
+export interface Child {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  relationship?: string
+  class_id?: number | string | null
+  class_name?: string | null
+  grade?: number | null
+  academic_year_name?: string | null
+}
+
 export function formatIDR(value: number | null | undefined): string {
   if (value === null || value === undefined) return 'Rp 0'
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(Number(value))

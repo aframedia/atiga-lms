@@ -22,6 +22,10 @@ import BatchDetail from '../pages/BatchDetail.vue'
 import MyPayments from '../pages/MyPayments.vue'
 import InstructorCoupons from '../pages/InstructorCoupons.vue'
 import VerifyCertificate from '../pages/VerifyCertificate.vue'
+import SchoolDashboard from '../pages/SchoolDashboard.vue'
+import SchoolClasses from '../pages/SchoolClasses.vue'
+import SchoolClassDetail from '../pages/SchoolClassDetail.vue'
+import SchoolSubjects from '../pages/SchoolSubjects.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -49,6 +53,10 @@ const router = createRouter({
     { path: '/payments', name: 'MyPayments', component: MyPayments, meta: { requiresAuth: true } },
     { path: '/instructor/courses/new', name: 'CourseBuilderNew', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
     { path: '/instructor/courses/:id/edit', name: 'CourseBuilderEdit', component: CourseBuilder, meta: { requiresAuth: true, requiresInstructor: true } },
+    { path: '/school', name: 'SchoolDashboard', component: SchoolDashboard, meta: { requiresAuth: true, requiresSchool: true } },
+    { path: '/school/classes', name: 'SchoolClasses', component: SchoolClasses, meta: { requiresAuth: true, requiresSchool: true } },
+    { path: '/school/classes/:id', name: 'SchoolClassDetail', component: SchoolClassDetail, meta: { requiresAuth: true } },
+    { path: '/school/subjects', name: 'SchoolSubjects', component: SchoolSubjects, meta: { requiresAuth: true, requiresSchool: true } },
   ],
 })
 
@@ -58,6 +66,12 @@ router.beforeEach(async (to) => {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
   if (to.meta.requiresInstructor) {
+    if (auth.isLoggedIn && !auth.user) await auth.fetchMe()
+    if (!auth.isInstructor) {
+      return { path: '/dashboard' }
+    }
+  }
+  if (to.meta.requiresSchool) {
     if (auth.isLoggedIn && !auth.user) await auth.fetchMe()
     if (!auth.isInstructor) {
       return { path: '/dashboard' }
