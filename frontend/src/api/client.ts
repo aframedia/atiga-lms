@@ -371,6 +371,78 @@ export interface GraduateProfileStudent {
   dimensions: GraduateProfileDimension[]
 }
 
+export type AttendanceStatus = 'H' | 'S' | 'I' | 'A'
+
+export const ATTENDANCE_STATUSES: Array<{ code: AttendanceStatus; label: string }> = [
+  { code: 'H', label: 'Hadir' },
+  { code: 'S', label: 'Sakit' },
+  { code: 'I', label: 'Izin' },
+  { code: 'A', label: 'Alpa' },
+]
+
+export interface AttendanceMatrixStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  status?: AttendanceStatus | null
+  note?: string | null
+  recorded_by_name?: string | null
+}
+
+export interface AttendanceMatrix {
+  class: { id: number | string; name: string; grade: number }
+  date: string
+  subject_id?: number | string | null
+  subjects: SchoolClassSubject[]
+  students: AttendanceMatrixStudent[]
+}
+
+export interface AttendanceRecapStudent {
+  student_id: number | string
+  student_name?: string
+  student_email?: string
+  H: number
+  S: number
+  I: number
+  A: number
+  total: number
+  percent_present: number
+}
+
+export interface AttendanceRecap {
+  class: { id: number | string; name: string; grade: number }
+  semester: SchoolSemester
+  subject_id?: number | string | null
+  students: AttendanceRecapStudent[]
+}
+
+export interface AttendanceRecord {
+  date: string
+  status: AttendanceStatus
+  note?: string | null
+  subject_code?: string
+  subject_name?: string
+  class_name?: string
+  class_grade?: number
+  recorded_by_name?: string | null
+}
+
+export interface AttendanceSummary {
+  H: number
+  S: number
+  I: number
+  A: number
+  total: number
+  percent_present: number
+}
+
+export interface AttendanceStudent {
+  student: { id: number | string; name: string; email: string }
+  semester: SchoolSemester
+  summary: AttendanceSummary
+  records: AttendanceRecord[]
+}
+
 /** Format an ISO/DATETIME string as an Indonesian date, e.g. "1 Juli 2026". */
 export function formatDateID(value: string | null | undefined): string {
   if (!value) return ''

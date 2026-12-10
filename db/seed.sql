@@ -285,3 +285,15 @@ INSERT INTO school_graduate_profile_dimension (id, code, name, description, idx)
   (UUID(), 'MANDIRI', 'Kemandirian', 'Bertanggung jawab atas proses dan hasil belajarnya sendiri, berinisiatif, mengatasi hambatan, dan menyelesaikan tugas tanpa bergantung pada orang lain.', 6),
   (UUID(), 'SEHAT', 'Kesehatan', 'Fisik yang prima, bugar, dan sehat, serta menjaga keseimbangan kesehatan mental dan fisik untuk mewujudkan kesejahteraan lahir dan batin.', 7),
   (UUID(), 'KOMUNIKASI', 'Komunikasi', 'Kemampuan komunikasi intrapribadi untuk refleksi dan antarpribadi untuk menyampaikan ide, gagasan, dan informasi baik lisan maupun tulisan serta berinteraksi secara efektif dalam berbagai situasi.', 8);
+
+-- ---------------------------------------------------------------------------
+-- Absensi harian (contoh): kelas 7A, mapel Matematika, 8–9 Desember 2026.
+-- Ani hadir dua hari; Citra hadir 8 Des, sakit 9 Des. Dicatat Budi.
+-- ON DUPLICATE KEY UPDATE supaya seed aman dijalankan ulang.
+-- ---------------------------------------------------------------------------
+INSERT INTO school_attendance (id, class_id, subject_id, date, student_id, status, note, recorded_by) VALUES
+  (UUID(), @class_7a, @subj_mtk, '2026-12-08', @user_student1, 'H', NULL, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, '2026-12-08', @user_student2, 'H', NULL, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, '2026-12-09', @user_student1, 'H', NULL, @user_instructor),
+  (UUID(), @class_7a, @subj_mtk, '2026-12-09', @user_student2, 'S', 'Demam', @user_instructor)
+ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note), recorded_by = VALUES(recorded_by);

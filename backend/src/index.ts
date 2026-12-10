@@ -22,6 +22,7 @@ import categoriesRoutes from "./routes/categories";
 import statsRoutes from "./routes/stats";
 import aiRoutes from "./routes/ai";
 import schoolRoutes from "./routes/school";
+import attendanceRoutes from "./routes/attendance";
 
 const app = new Hono();
 
@@ -81,6 +82,7 @@ app.route("/api", categoriesRoutes);
 app.route("/api", statsRoutes);
 app.route("/api", aiRoutes);
 app.route("/api", schoolRoutes);
+app.route("/api", attendanceRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

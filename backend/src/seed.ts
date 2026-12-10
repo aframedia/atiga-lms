@@ -70,6 +70,7 @@ async function main() {
       await runFile(join(migrationsDir, "004_ai_features.sql"), "migrate");
       await runFile(join(migrationsDir, "005_school_foundation.sql"), "migrate");
       await runFile(join(migrationsDir, "006_remove_payments_graduate_profile.sql"), "migrate");
+      await runFile(join(migrationsDir, "007_attendance.sql"), "migrate");
       console.log("Migration complete.");
     } else if (cmd === "seed") {
       await runFile(seedFile, "seed");

@@ -23,6 +23,7 @@
         <RouterLink to="/batches" title="Rombel" aria-label="Rombel"><NavIcon name="users" /><span class="nav-label">Rombel</span></RouterLink>
         <RouterLink to="/live-classes" title="Kelas Live" aria-label="Kelas Live"><NavIcon name="video" /><span class="nav-label">Kelas Live</span></RouterLink>
         <RouterLink to="/assignments" title="Tugas" aria-label="Tugas"><NavIcon name="clipboard" /><span class="nav-label">Tugas</span></RouterLink>
+        <RouterLink v-if="auth.isInstructor" to="/school/attendance" title="Absensi" aria-label="Absensi"><NavIcon name="check" /><span class="nav-label">Absensi</span></RouterLink>
         <RouterLink to="/quizzes" title="Kuis" aria-label="Kuis"><NavIcon name="help" /><span class="nav-label">Kuis</span></RouterLink>
         <RouterLink to="/programs" title="Program" aria-label="Program"><NavIcon name="grid" /><span class="nav-label">Program</span></RouterLink>
         <RouterLink v-if="auth.isInstructor" to="/school" title="Sekolah" aria-label="Sekolah"><NavIcon name="school" /><span class="nav-label">Sekolah</span></RouterLink>
@@ -102,6 +103,7 @@
           <RouterLink to="/school/graduate-profile"><NavIcon name="award" /><span>Profil Lulusan</span></RouterLink>
           <RouterLink to="/batches"><NavIcon name="users" /><span>Rombel</span></RouterLink>
           <RouterLink to="/live-classes"><NavIcon name="video" /><span>Kelas Live</span></RouterLink>
+          <RouterLink v-if="auth.isInstructor" to="/school/attendance"><NavIcon name="check" /><span>Absensi</span></RouterLink>
           <RouterLink to="/quizzes"><NavIcon name="help" /><span>Kuis</span></RouterLink>
           <RouterLink to="/programs"><NavIcon name="grid" /><span>Program</span></RouterLink>
           <RouterLink v-if="auth.isInstructor" to="/school"><NavIcon name="school" /><span>Sekolah</span></RouterLink>
@@ -139,6 +141,7 @@ const iconPaths: Record<string, string> = {
   video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
   clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  check: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   school: '<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-4h6v4"/>',
   award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',

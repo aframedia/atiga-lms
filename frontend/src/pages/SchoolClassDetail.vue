@@ -14,6 +14,11 @@
           <p v-if="cls.homeroom_teacher_name" class="muted">Wali kelas: {{ cls.homeroom_teacher_name }}</p>
           <p v-else class="muted">Wali kelas belum ditentukan</p>
         </div>
+        <RouterLink
+          v-if="auth.isInstructor"
+          :to="`/school/attendance?class=${cls.id}`"
+          class="btn btn-primary"
+        >Absensi</RouterLink>
       </div>
       <p v-if="success" class="success">{{ success }}</p>
       <p v-if="actionError" class="error">{{ actionError }}</p>

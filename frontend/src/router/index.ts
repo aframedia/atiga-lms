@@ -25,6 +25,7 @@ import SchoolDashboard from '../pages/SchoolDashboard.vue'
 import SchoolClasses from '../pages/SchoolClasses.vue'
 import SchoolClassDetail from '../pages/SchoolClassDetail.vue'
 import SchoolSubjects from '../pages/SchoolSubjects.vue'
+import Attendance from '../pages/Attendance.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -55,6 +56,7 @@ const router = createRouter({
     { path: '/school/classes/:id', name: 'SchoolClassDetail', component: SchoolClassDetail, meta: { requiresAuth: true } },
     { path: '/school/subjects', name: 'SchoolSubjects', component: SchoolSubjects, meta: { requiresAuth: true, requiresSchool: true } },
     { path: '/school/graduate-profile', name: 'GraduateProfile', component: GraduateProfile, meta: { requiresAuth: true } },
+    { path: '/school/attendance', name: 'Attendance', component: Attendance, meta: { requiresAuth: true, requiresSchool: true } },
   ],
 })
 

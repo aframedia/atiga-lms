@@ -25,7 +25,29 @@
         <div v-for="ch in children" :key="ch.student_id" class="card">
           <h3>{{ ch.student_name }}</h3>
           <p class="muted">{{ ch.relationship || 'Orang Tua' }} · {{ ch.class_name ? `Kelas ${ch.class_name}` : 'Belum masuk kelas' }}{{ ch.academic_year_name ? ` · ${ch.academic_year_name}` : '' }}</p>
+          <p v-if="childAttendance[String(ch.student_id)]" class="att-summary">
+            <span>Kehadiran {{ childAttendance[String(ch.student_id)].semester?.name || '' }}:</span>
+            <span>Hadir <b>{{ childAttendance[String(ch.student_id)].summary.H }}</b></span>
+            <span>Sakit <b>{{ childAttendance[String(ch.student_id)].summary.S }}</b></span>
+            <span>Izin <b>{{ childAttendance[String(ch.student_id)].summary.I }}</b></span>
+            <span>Alpa <b>{{ childAttendance[String(ch.student_id)].summary.A }}</b></span>
+            <span v-if="childAttendance[String(ch.student_id)].summary.total">· {{ childAttendance[String(ch.student_id)].summary.percent_present }}% hadir</span>
+          </p>
         </div>
+      </div>
+    </div>
+    <div v-if="myAttendance" class="section">
+      <h2>Kehadiran saya</h2>
+      <div class="card">
+        <p class="muted">Semester {{ myAttendance.semester?.name || '—' }}</p>
+        <p class="att-summary">
+          <span>Hadir <b>{{ myAttendance.summary.H }}</b></span>
+          <span>Sakit <b>{{ myAttendance.summary.S }}</b></span>
+          <span>Izin <b>{{ myAttendance.summary.I }}</b></span>
+          <span>Alpa <b>{{ myAttendance.summary.A }}</b></span>
+          <span v-if="myAttendance.summary.total">· {{ myAttendance.summary.percent_present }}% hadir dari {{ myAttendance.summary.total }} pertemuan</span>
+          <span v-else>· belum ada absensi semester ini</span>
+        </p>
       </div>
     </div>
     <div v-if="myClass" class="section">
@@ -68,13 +90,15 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { api, type Child, type LiveClass, type SchoolClass } from '../api/client'
+import { api, type AttendanceStudent, type Child, type LiveClass, type SchoolClass } from '../api/client'
 
 const auth = useAuthStore()
 const stats = ref<Record<string, unknown>>({})
 const liveClasses = ref<LiveClass[]>([])
 const children = ref<Child[]>([])
 const myClass = ref<SchoolClass | null>(null)
+const myAttendance = ref<AttendanceStudent | null>(null)
+const childAttendance = ref<Record<string, AttendanceStudent>>({})
 const loading = ref(false)
 const error = ref('')
 
@@ -125,6 +149,15 @@ onMounted(async () => {
   if (auth.isParent) {
     try {
       children.value = await api.get<Child[]>('/api/school/my-children')
+      for (const ch of children.value) {
+        try {
+          childAttendance.value[String(ch.student_id)] = await api.get<AttendanceStudent>(
+            `/api/school/students/${ch.student_id}/attendance`,
+          )
+        } catch {
+          // biarkan kartu anak tetap tampil tanpa ringkasan kehadiran
+        }
+      }
     } catch {
       children.value = []
     }
@@ -135,6 +168,11 @@ onMounted(async () => {
       myClass.value = classes[0] ?? null
     } catch {
       myClass.value = null
+    }
+    try {
+      myAttendance.value = await api.get<AttendanceStudent>('/api/school/my-attendance')
+    } catch {
+      myAttendance.value = null
     }
   }
   loading.value = false

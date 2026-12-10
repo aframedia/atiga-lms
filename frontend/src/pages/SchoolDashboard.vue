@@ -57,6 +57,7 @@
       <p v-else-if="auth.isInstructor" class="muted">Anda belum menjadi wali kelas atau guru mapel di kelas mana pun.</p>
 
       <div class="dashboard-links">
+        <RouterLink to="/school/attendance" class="btn btn-primary">Absensi</RouterLink>
         <RouterLink to="/school/classes" class="btn btn-ghost">Semua kelas</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/school/subjects" class="btn btn-ghost">Mata pelajaran</RouterLink>
         <RouterLink to="/school/graduate-profile" class="btn btn-ghost">Profil Lulusan</RouterLink>
